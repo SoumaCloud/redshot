@@ -1,0 +1,18 @@
+#!/bin/sh
+# Runs the Rust binary, building it on first CLI use. The hook never builds (it has a 10 s limit):
+# without a binary it blocks only inside a project that has an active .redshot case (fail closed).
+case $0 in /*/scripts/redshot) root=${0%/scripts/redshot} ;; *) root=$(cd "$(dirname "$0")/.." && pwd) ;; esac # no subshell on the hot path
+bin="$root/target/release/redshot"
+if [ ! -x "$bin" ]; then
+  if [ "$1" = hook ]; then
+    d=$(pwd)
+    while :; do
+      [ -d "$d/.redshot" ] && { echo "redshot: the binary isn't built, so edits are paused. Run: cargo build --release --manifest-path \"$root/Cargo.toml\"" >&2; exit 2; }
+      [ "$d" = / ] && exit 0
+      d=$(dirname "$d")
+    done
+  fi
+  echo "redshot: first run, building the binary (about a minute)…" >&2
+  cargo build --release --quiet --manifest-path "$root/Cargo.toml" >&2 || { echo "redshot: build failed. Install Rust from https://rustup.rs and retry." >&2; exit 1; }
+fi
+exec "$bin" "$@"

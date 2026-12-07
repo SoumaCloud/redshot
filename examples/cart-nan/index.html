@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Cart</title>
+<style>body{font:16px system-ui;margin:3rem;max-width:22rem}li{display:flex;justify-content:space-between}#total{font-weight:700;font-size:1.4rem}</style></head>
+<body><h1>Your cart</h1><ul id="items"></ul><p>Total: <span id="total"></span></p>
+<script>
+const items=[{name:'Mug',price:'$12.00'},{name:'Notebook',price:'$30.00'}];
+document.getElementById('items').innerHTML=items.map(i=>`<li><span>${i.name}</span><span>${i.price}</span></li>`).join('');
+// the bug: prices are strings with a "$", so Number() gives NaN
+const total=items.reduce((s,i)=>s+Number(i.price),0);
+document.getElementById('total').textContent='$'+total.toFixed(2);
+</script></body></html>

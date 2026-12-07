@@ -1,0 +1,1616 @@
+{
+  "config": {
+    "argv": [
+      "/usr/local/bin/node",
+      "/repo/examples/cart-nan/node_modules/.bin/playwright",
+      "test",
+      "tests/assertions.spec.mjs",
+      "--reporter=json",
+      "--retries=0"
+    ],
+    "configFile": "/repo/examples/cart-nan/playwright.config.mjs",
+    "rootDir": "/repo/examples/cart-nan/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/repo/examples/cart-nan/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/repo/examples/cart-nan/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 10000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/repo/examples/cart-nan/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/repo/examples/cart-nan/tests",
+        "snapshotDir": "/repo/examples/cart-nan/tests",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 10000,
+        "use": {
+          "channel": "chrome",
+          "headless": true
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 5,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "assertions.spec.mjs",
+      "file": "assertions.spec.mjs",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "valid | $42.00 | toHaveText string",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 10000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 1234,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#total')\nExpected: \u001b[32m\"$\u001b[7m42.00\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"$\u001b[7mNaN\u001b[27m\"\u001b[39m\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"$NaN\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#total')\nExpected: \u001b[32m\"$\u001b[7m42.00\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"$\u001b[7mNaN\u001b[27m\"\u001b[39m\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"$NaN\"\u001b[22m\n\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:9:77)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86",
+                    "location": {
+                      "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                      "column": 77,
+                      "line": 9
+                    },
+                    "snippet": " \u001b[90m  7 |\u001b[39m \u001b[36mconst\u001b[39m page0 \u001b[33m=\u001b[39m \u001b[36masync\u001b[39m page \u001b[33m=>\u001b[39m page\u001b[33m.\u001b[39msetContent(\u001b[32m`<title>Cart - NaN</title>${BUG}`\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m  8 |\u001b[39m \u001b[36mconst\u001b[39m cases \u001b[33m=\u001b[39m [\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m  9 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveText string'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$42.00'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m    |\u001b[39m                                                                             \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 10 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveText regex'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[35m/\\$42\\.00/\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 11 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toContainText'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoContainText(\u001b[32m'$42.00'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 12 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'2'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveValue'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#qty'\u001b[39m))\u001b[33m.\u001b[39mtoHaveValue(\u001b[32m'2'\u001b[39m)]\u001b[33m,\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                        "column": 77,
+                        "line": 9
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#total')\nExpected: \u001b[32m\"$\u001b[7m42.00\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"$\u001b[7mNaN\u001b[27m\"\u001b[39m\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"$NaN\"\u001b[22m\n\n\n   7 | const page0 = async page => page.setContent(`<title>Cart - NaN</title>${BUG}`);\n   8 | const cases = [\n>  9 |   ['valid', '$42.00', 'toHaveText string', p => expect(p.locator('#total')).toHaveText('$42.00')],\n     |                                                                             ^\n  10 |   ['valid', '$42.00', 'toHaveText regex', p => expect(p.locator('#total')).toHaveText(/\\$42\\.00/)],\n  11 |   ['valid', '$42.00', 'toContainText', p => expect(p.locator('#total')).toContainText('$42.00')],\n  12 |   ['valid', '2', 'toHaveValue', p => expect(p.locator('#qty')).toHaveValue('2')],\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:9:77)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:21:40.589Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/repo/examples/cart-nan/test-results/assertions-valid-42-00-toHaveText-string/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                    "column": 77,
+                    "line": 9
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "df947b72b94b29e07e6d-6db0084fa7ae7facf395",
+          "file": "assertions.spec.mjs",
+          "line": 36,
+          "column": 3
+        },
+        {
+          "title": "valid | $42.00 | toHaveText regex",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 10000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 1199,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#total')\nExpected pattern: \u001b[32m/\\$42\\.00/\u001b[39m\nReceived string:  \u001b[31m\"$NaN\"\u001b[39m\nTimeout: 1000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"$NaN\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#total')\nExpected pattern: \u001b[32m/\\$42\\.00/\u001b[39m\nReceived string:  \u001b[31m\"$NaN\"\u001b[39m\nTimeout: 1000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"$NaN\"\u001b[22m\n\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:10:76)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86",
+                    "location": {
+                      "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                      "column": 76,
+                      "line": 10
+                    },
+                    "snippet": " \u001b[90m  8 |\u001b[39m \u001b[36mconst\u001b[39m cases \u001b[33m=\u001b[39m [\n \u001b[90m  9 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveText string'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$42.00'\u001b[39m)]\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 10 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveText regex'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[35m/\\$42\\.00/\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m    |\u001b[39m                                                                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 11 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toContainText'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoContainText(\u001b[32m'$42.00'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 12 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'2'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveValue'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#qty'\u001b[39m))\u001b[33m.\u001b[39mtoHaveValue(\u001b[32m'2'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 13 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'2'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveCount'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#list li'\u001b[39m))\u001b[33m.\u001b[39mtoHaveCount(\u001b[35m2\u001b[39m)]\u001b[33m,\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                        "column": 76,
+                        "line": 10
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#total')\nExpected pattern: \u001b[32m/\\$42\\.00/\u001b[39m\nReceived string:  \u001b[31m\"$NaN\"\u001b[39m\nTimeout: 1000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"$NaN\"\u001b[22m\n\n\n   8 | const cases = [\n   9 |   ['valid', '$42.00', 'toHaveText string', p => expect(p.locator('#total')).toHaveText('$42.00')],\n> 10 |   ['valid', '$42.00', 'toHaveText regex', p => expect(p.locator('#total')).toHaveText(/\\$42\\.00/)],\n     |                                                                            ^\n  11 |   ['valid', '$42.00', 'toContainText', p => expect(p.locator('#total')).toContainText('$42.00')],\n  12 |   ['valid', '2', 'toHaveValue', p => expect(p.locator('#qty')).toHaveValue('2')],\n  13 |   ['valid', '2', 'toHaveCount', p => expect(p.locator('#list li')).toHaveCount(2)],\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:10:76)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:21:42.454Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/repo/examples/cart-nan/test-results/assertions-valid-42-00-toHaveText-regex/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                    "column": 76,
+                    "line": 10
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "df947b72b94b29e07e6d-746d5183f4f48d5ee0b0",
+          "file": "assertions.spec.mjs",
+          "line": 36,
+          "column": 3
+        },
+        {
+          "title": "valid | $42.00 | toContainText",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 10000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 1197,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#total')\nExpected substring: \u001b[32m\"$\u001b[7m42.00\u001b[27m\"\u001b[39m\nReceived string:    \u001b[31m\"$\u001b[7mNaN\u001b[27m\"\u001b[39m\nTimeout: 1000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"$NaN\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#total')\nExpected substring: \u001b[32m\"$\u001b[7m42.00\u001b[27m\"\u001b[39m\nReceived string:    \u001b[31m\"$\u001b[7mNaN\u001b[27m\"\u001b[39m\nTimeout: 1000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"$NaN\"\u001b[22m\n\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:11:73)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86",
+                    "location": {
+                      "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                      "column": 73,
+                      "line": 11
+                    },
+                    "snippet": " \u001b[90m  9 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveText string'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$42.00'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 10 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveText regex'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[35m/\\$42\\.00/\u001b[39m)]\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 11 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toContainText'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoContainText(\u001b[32m'$42.00'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m    |\u001b[39m                                                                         \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 12 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'2'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveValue'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#qty'\u001b[39m))\u001b[33m.\u001b[39mtoHaveValue(\u001b[32m'2'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 13 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'2'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveCount'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#list li'\u001b[39m))\u001b[33m.\u001b[39mtoHaveCount(\u001b[35m2\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 14 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'visible'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toBeVisible'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#err'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible()]\u001b[33m,\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                        "column": 73,
+                        "line": 11
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#total')\nExpected substring: \u001b[32m\"$\u001b[7m42.00\u001b[27m\"\u001b[39m\nReceived string:    \u001b[31m\"$\u001b[7mNaN\u001b[27m\"\u001b[39m\nTimeout: 1000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"$NaN\"\u001b[22m\n\n\n   9 |   ['valid', '$42.00', 'toHaveText string', p => expect(p.locator('#total')).toHaveText('$42.00')],\n  10 |   ['valid', '$42.00', 'toHaveText regex', p => expect(p.locator('#total')).toHaveText(/\\$42\\.00/)],\n> 11 |   ['valid', '$42.00', 'toContainText', p => expect(p.locator('#total')).toContainText('$42.00')],\n     |                                                                         ^\n  12 |   ['valid', '2', 'toHaveValue', p => expect(p.locator('#qty')).toHaveValue('2')],\n  13 |   ['valid', '2', 'toHaveCount', p => expect(p.locator('#list li')).toHaveCount(2)],\n  14 |   ['valid', 'visible', 'toBeVisible', p => expect(p.locator('#err')).toBeVisible()],\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:11:73)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:21:44.072Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/repo/examples/cart-nan/test-results/assertions-valid-42-00-toContainText/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                    "column": 73,
+                    "line": 11
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "df947b72b94b29e07e6d-b0ef65106d1ced2a0efa",
+          "file": "assertions.spec.mjs",
+          "line": 36,
+          "column": 3
+        },
+        {
+          "title": "valid | 2 | toHaveValue",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 10000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 1192,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#qty')\nExpected: \u001b[32m\"2\"\u001b[39m\nReceived: \u001b[31m\"0\"\u001b[39m\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" locator('#qty') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#qty')\u001b[22m\n\u001b[2m    11 × locator resolved to <input id=\"qty\" value=\"0\"/>\u001b[22m\n\u001b[2m       - unexpected value \"0\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#qty')\nExpected: \u001b[32m\"2\"\u001b[39m\nReceived: \u001b[31m\"0\"\u001b[39m\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" locator('#qty') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#qty')\u001b[22m\n\u001b[2m    11 × locator resolved to <input id=\"qty\" value=\"0\"/>\u001b[22m\n\u001b[2m       - unexpected value \"0\"\u001b[22m\n\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:12:64)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86",
+                    "location": {
+                      "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                      "column": 64,
+                      "line": 12
+                    },
+                    "snippet": " \u001b[90m 10 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveText regex'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[35m/\\$42\\.00/\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 11 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toContainText'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoContainText(\u001b[32m'$42.00'\u001b[39m)]\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 12 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'2'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveValue'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#qty'\u001b[39m))\u001b[33m.\u001b[39mtoHaveValue(\u001b[32m'2'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m    |\u001b[39m                                                                \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 13 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'2'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveCount'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#list li'\u001b[39m))\u001b[33m.\u001b[39mtoHaveCount(\u001b[35m2\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 14 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'visible'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toBeVisible'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#err'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible()]\u001b[33m,\u001b[39m\n \u001b[90m 15 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'enabled'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toBeEnabled'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#buy'\u001b[39m))\u001b[33m.\u001b[39mtoBeEnabled()]\u001b[33m,\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                        "column": 64,
+                        "line": 12
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#qty')\nExpected: \u001b[32m\"2\"\u001b[39m\nReceived: \u001b[31m\"0\"\u001b[39m\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" locator('#qty') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#qty')\u001b[22m\n\u001b[2m    11 × locator resolved to <input id=\"qty\" value=\"0\"/>\u001b[22m\n\u001b[2m       - unexpected value \"0\"\u001b[22m\n\n\n  10 |   ['valid', '$42.00', 'toHaveText regex', p => expect(p.locator('#total')).toHaveText(/\\$42\\.00/)],\n  11 |   ['valid', '$42.00', 'toContainText', p => expect(p.locator('#total')).toContainText('$42.00')],\n> 12 |   ['valid', '2', 'toHaveValue', p => expect(p.locator('#qty')).toHaveValue('2')],\n     |                                                                ^\n  13 |   ['valid', '2', 'toHaveCount', p => expect(p.locator('#list li')).toHaveCount(2)],\n  14 |   ['valid', 'visible', 'toBeVisible', p => expect(p.locator('#err')).toBeVisible()],\n  15 |   ['valid', 'enabled', 'toBeEnabled', p => expect(p.locator('#buy')).toBeEnabled()],\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:12:64)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:21:45.697Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/repo/examples/cart-nan/test-results/assertions-valid-2-toHaveValue/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                    "column": 64,
+                    "line": 12
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "df947b72b94b29e07e6d-c44effb7fabb2d264d12",
+          "file": "assertions.spec.mjs",
+          "line": 36,
+          "column": 3
+        },
+        {
+          "title": "valid | 2 | toHaveCount",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 10000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 1169,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#list li')\nExpected: \u001b[32m2\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" locator('#list li') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#list li')\u001b[22m\n\u001b[2m    11 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#list li')\nExpected: \u001b[32m2\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" locator('#list li') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#list li')\u001b[22m\n\u001b[2m    11 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:13:68)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86",
+                    "location": {
+                      "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                      "column": 68,
+                      "line": 13
+                    },
+                    "snippet": " \u001b[90m 11 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toContainText'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoContainText(\u001b[32m'$42.00'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 12 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'2'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveValue'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#qty'\u001b[39m))\u001b[33m.\u001b[39mtoHaveValue(\u001b[32m'2'\u001b[39m)]\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 13 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'2'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveCount'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#list li'\u001b[39m))\u001b[33m.\u001b[39mtoHaveCount(\u001b[35m2\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m    |\u001b[39m                                                                    \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 14 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'visible'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toBeVisible'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#err'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible()]\u001b[33m,\u001b[39m\n \u001b[90m 15 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'enabled'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toBeEnabled'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#buy'\u001b[39m))\u001b[33m.\u001b[39mtoBeEnabled()]\u001b[33m,\u001b[39m\n \u001b[90m 16 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'/new'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveAttribute'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#link'\u001b[39m))\u001b[33m.\u001b[39mtoHaveAttribute(\u001b[32m'href'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'/new'\u001b[39m)]\u001b[33m,\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                        "column": 68,
+                        "line": 13
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#list li')\nExpected: \u001b[32m2\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" locator('#list li') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#list li')\u001b[22m\n\u001b[2m    11 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n\n\n  11 |   ['valid', '$42.00', 'toContainText', p => expect(p.locator('#total')).toContainText('$42.00')],\n  12 |   ['valid', '2', 'toHaveValue', p => expect(p.locator('#qty')).toHaveValue('2')],\n> 13 |   ['valid', '2', 'toHaveCount', p => expect(p.locator('#list li')).toHaveCount(2)],\n     |                                                                    ^\n  14 |   ['valid', 'visible', 'toBeVisible', p => expect(p.locator('#err')).toBeVisible()],\n  15 |   ['valid', 'enabled', 'toBeEnabled', p => expect(p.locator('#buy')).toBeEnabled()],\n  16 |   ['valid', '/new', 'toHaveAttribute', p => expect(p.locator('#link')).toHaveAttribute('href', '/new')],\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:13:68)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:21:47.307Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/repo/examples/cart-nan/test-results/assertions-valid-2-toHaveCount/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                    "column": 68,
+                    "line": 13
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "df947b72b94b29e07e6d-7a4fb2bab7d89e2f45ce",
+          "file": "assertions.spec.mjs",
+          "line": 36,
+          "column": 3
+        },
+        {
+          "title": "valid | visible | toBeVisible",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 10000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 1197,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#err')\nExpected: visible\nReceived: hidden\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" locator('#err') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#err')\u001b[22m\n\u001b[2m    11 × locator resolved to <div id=\"err\">Error</div>\u001b[22m\n\u001b[2m       - unexpected value \"hidden\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#err')\nExpected: visible\nReceived: hidden\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" locator('#err') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#err')\u001b[22m\n\u001b[2m    11 × locator resolved to <div id=\"err\">Error</div>\u001b[22m\n\u001b[2m       - unexpected value \"hidden\"\u001b[22m\n\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:14:70)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86",
+                    "location": {
+                      "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                      "column": 70,
+                      "line": 14
+                    },
+                    "snippet": " \u001b[90m 12 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'2'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveValue'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#qty'\u001b[39m))\u001b[33m.\u001b[39mtoHaveValue(\u001b[32m'2'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 13 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'2'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveCount'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#list li'\u001b[39m))\u001b[33m.\u001b[39mtoHaveCount(\u001b[35m2\u001b[39m)]\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 14 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'visible'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toBeVisible'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#err'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible()]\u001b[33m,\u001b[39m\n \u001b[90m    |\u001b[39m                                                                      \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 15 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'enabled'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toBeEnabled'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#buy'\u001b[39m))\u001b[33m.\u001b[39mtoBeEnabled()]\u001b[33m,\u001b[39m\n \u001b[90m 16 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'/new'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveAttribute'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#link'\u001b[39m))\u001b[33m.\u001b[39mtoHaveAttribute(\u001b[32m'href'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'/new'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 17 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'Cart - $42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveTitle'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p)\u001b[33m.\u001b[39mtoHaveTitle(\u001b[32m'Cart - $42.00'\u001b[39m)]\u001b[33m,\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                        "column": 70,
+                        "line": 14
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#err')\nExpected: visible\nReceived: hidden\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" locator('#err') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#err')\u001b[22m\n\u001b[2m    11 × locator resolved to <div id=\"err\">Error</div>\u001b[22m\n\u001b[2m       - unexpected value \"hidden\"\u001b[22m\n\n\n  12 |   ['valid', '2', 'toHaveValue', p => expect(p.locator('#qty')).toHaveValue('2')],\n  13 |   ['valid', '2', 'toHaveCount', p => expect(p.locator('#list li')).toHaveCount(2)],\n> 14 |   ['valid', 'visible', 'toBeVisible', p => expect(p.locator('#err')).toBeVisible()],\n     |                                                                      ^\n  15 |   ['valid', 'enabled', 'toBeEnabled', p => expect(p.locator('#buy')).toBeEnabled()],\n  16 |   ['valid', '/new', 'toHaveAttribute', p => expect(p.locator('#link')).toHaveAttribute('href', '/new')],\n  17 |   ['valid', 'Cart - $42.00', 'toHaveTitle', p => expect(p).toHaveTitle('Cart - $42.00')],\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:14:70)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:21:48.894Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/repo/examples/cart-nan/test-results/assertions-valid-visible-toBeVisible/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                    "column": 70,
+                    "line": 14
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "df947b72b94b29e07e6d-04ba7203d8b558696bdc",
+          "file": "assertions.spec.mjs",
+          "line": 36,
+          "column": 3
+        },
+        {
+          "title": "valid | enabled | toBeEnabled",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 10000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 1200,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeEnabled\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#buy')\nExpected: enabled\nReceived: disabled\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeEnabled\" locator('#buy') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#buy')\u001b[22m\n\u001b[2m    11 × locator resolved to <button id=\"buy\" disabled>Buy</button>\u001b[22m\n\u001b[2m       - unexpected value \"disabled\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeEnabled\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#buy')\nExpected: enabled\nReceived: disabled\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeEnabled\" locator('#buy') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#buy')\u001b[22m\n\u001b[2m    11 × locator resolved to <button id=\"buy\" disabled>Buy</button>\u001b[22m\n\u001b[2m       - unexpected value \"disabled\"\u001b[22m\n\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:15:70)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86",
+                    "location": {
+                      "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                      "column": 70,
+                      "line": 15
+                    },
+                    "snippet": " \u001b[90m 13 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'2'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveCount'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#list li'\u001b[39m))\u001b[33m.\u001b[39mtoHaveCount(\u001b[35m2\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 14 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'visible'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toBeVisible'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#err'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible()]\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 15 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'enabled'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toBeEnabled'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#buy'\u001b[39m))\u001b[33m.\u001b[39mtoBeEnabled()]\u001b[33m,\u001b[39m\n \u001b[90m    |\u001b[39m                                                                      \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 16 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'/new'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveAttribute'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#link'\u001b[39m))\u001b[33m.\u001b[39mtoHaveAttribute(\u001b[32m'href'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'/new'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 17 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'Cart - $42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveTitle'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p)\u001b[33m.\u001b[39mtoHaveTitle(\u001b[32m'Cart - $42.00'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 18 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'generic toBe on textContent'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m p \u001b[33m=>\u001b[39m expect(\u001b[36mawait\u001b[39m p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m)\u001b[33m.\u001b[39mtextContent())\u001b[33m.\u001b[39mtoBe(\u001b[32m'$42.00'\u001b[39m)]\u001b[33m,\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                        "column": 70,
+                        "line": 15
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeEnabled\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#buy')\nExpected: enabled\nReceived: disabled\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeEnabled\" locator('#buy') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#buy')\u001b[22m\n\u001b[2m    11 × locator resolved to <button id=\"buy\" disabled>Buy</button>\u001b[22m\n\u001b[2m       - unexpected value \"disabled\"\u001b[22m\n\n\n  13 |   ['valid', '2', 'toHaveCount', p => expect(p.locator('#list li')).toHaveCount(2)],\n  14 |   ['valid', 'visible', 'toBeVisible', p => expect(p.locator('#err')).toBeVisible()],\n> 15 |   ['valid', 'enabled', 'toBeEnabled', p => expect(p.locator('#buy')).toBeEnabled()],\n     |                                                                      ^\n  16 |   ['valid', '/new', 'toHaveAttribute', p => expect(p.locator('#link')).toHaveAttribute('href', '/new')],\n  17 |   ['valid', 'Cart - $42.00', 'toHaveTitle', p => expect(p).toHaveTitle('Cart - $42.00')],\n  18 |   ['valid', '$42.00', 'generic toBe on textContent', async p => expect(await p.locator('#total').textContent()).toBe('$42.00')],\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:15:70)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:21:50.568Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/repo/examples/cart-nan/test-results/assertions-valid-enabled-toBeEnabled/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                    "column": 70,
+                    "line": 15
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "df947b72b94b29e07e6d-173fb96c4bf1945c0312",
+          "file": "assertions.spec.mjs",
+          "line": 36,
+          "column": 3
+        },
+        {
+          "title": "valid | /new | toHaveAttribute",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 10000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 7,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 1205,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#link')\nExpected: \u001b[32m\"/\u001b[7mnew\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"/\u001b[7mold\u001b[27m\"\u001b[39m\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveAttribute\" locator('#link') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#link')\u001b[22m\n\u001b[2m    11 × locator resolved to <a id=\"link\" href=\"/old\">x</a>\u001b[22m\n\u001b[2m       - unexpected value \"/old\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#link')\nExpected: \u001b[32m\"/\u001b[7mnew\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"/\u001b[7mold\u001b[27m\"\u001b[39m\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveAttribute\" locator('#link') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#link')\u001b[22m\n\u001b[2m    11 × locator resolved to <a id=\"link\" href=\"/old\">x</a>\u001b[22m\n\u001b[2m       - unexpected value \"/old\"\u001b[22m\n\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:16:72)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86",
+                    "location": {
+                      "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                      "column": 72,
+                      "line": 16
+                    },
+                    "snippet": " \u001b[90m 14 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'visible'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toBeVisible'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#err'\u001b[39m))\u001b[33m.\u001b[39mtoBeVisible()]\u001b[33m,\u001b[39m\n \u001b[90m 15 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'enabled'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toBeEnabled'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#buy'\u001b[39m))\u001b[33m.\u001b[39mtoBeEnabled()]\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 16 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'/new'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveAttribute'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#link'\u001b[39m))\u001b[33m.\u001b[39mtoHaveAttribute(\u001b[32m'href'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'/new'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m    |\u001b[39m                                                                        \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 17 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'Cart - $42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveTitle'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p)\u001b[33m.\u001b[39mtoHaveTitle(\u001b[32m'Cart - $42.00'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 18 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'generic toBe on textContent'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m p \u001b[33m=>\u001b[39m expect(\u001b[36mawait\u001b[39m p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m)\u001b[33m.\u001b[39mtextContent())\u001b[33m.\u001b[39mtoBe(\u001b[32m'$42.00'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 19 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'awaited soft assertion'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m p \u001b[33m=>\u001b[39m { \u001b[36mawait\u001b[39m expect\u001b[33m.\u001b[39msoft(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$42.00'\u001b[39m)\u001b[33m;\u001b[39m }]\u001b[33m,\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                        "column": 72,
+                        "line": 16
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#link')\nExpected: \u001b[32m\"/\u001b[7mnew\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"/\u001b[7mold\u001b[27m\"\u001b[39m\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveAttribute\" locator('#link') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#link')\u001b[22m\n\u001b[2m    11 × locator resolved to <a id=\"link\" href=\"/old\">x</a>\u001b[22m\n\u001b[2m       - unexpected value \"/old\"\u001b[22m\n\n\n  14 |   ['valid', 'visible', 'toBeVisible', p => expect(p.locator('#err')).toBeVisible()],\n  15 |   ['valid', 'enabled', 'toBeEnabled', p => expect(p.locator('#buy')).toBeEnabled()],\n> 16 |   ['valid', '/new', 'toHaveAttribute', p => expect(p.locator('#link')).toHaveAttribute('href', '/new')],\n     |                                                                        ^\n  17 |   ['valid', 'Cart - $42.00', 'toHaveTitle', p => expect(p).toHaveTitle('Cart - $42.00')],\n  18 |   ['valid', '$42.00', 'generic toBe on textContent', async p => expect(await p.locator('#total').textContent()).toBe('$42.00')],\n  19 |   ['valid', '$42.00', 'awaited soft assertion', async p => { await expect.soft(p.locator('#total')).toHaveText('$42.00'); }],\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:16:72)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:21:52.141Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/repo/examples/cart-nan/test-results/assertions-valid-new-toHaveAttribute/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                    "column": 72,
+                    "line": 16
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "df947b72b94b29e07e6d-12f8d0ad5039b5bc330b",
+          "file": "assertions.spec.mjs",
+          "line": 36,
+          "column": 3
+        },
+        {
+          "title": "valid | Cart - $42.00 | toHaveTitle",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 10000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 8,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 1181,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveTitle\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected: \u001b[32m\"Cart - \u001b[7m$42.00\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"Cart - \u001b[7mNaN\u001b[27m\"\u001b[39m\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveTitle\" with timeout 1000ms\u001b[22m\n\u001b[2m    11 × locator resolved to <html>…</html>\u001b[22m\n\u001b[2m       - unexpected value \"Cart - NaN\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveTitle\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected: \u001b[32m\"Cart - \u001b[7m$42.00\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"Cart - \u001b[7mNaN\u001b[27m\"\u001b[39m\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveTitle\" with timeout 1000ms\u001b[22m\n\u001b[2m    11 × locator resolved to <html>…</html>\u001b[22m\n\u001b[2m       - unexpected value \"Cart - NaN\"\u001b[22m\n\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:17:60)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86",
+                    "location": {
+                      "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                      "column": 60,
+                      "line": 17
+                    },
+                    "snippet": " \u001b[90m 15 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'enabled'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toBeEnabled'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#buy'\u001b[39m))\u001b[33m.\u001b[39mtoBeEnabled()]\u001b[33m,\u001b[39m\n \u001b[90m 16 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'/new'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveAttribute'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#link'\u001b[39m))\u001b[33m.\u001b[39mtoHaveAttribute(\u001b[32m'href'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'/new'\u001b[39m)]\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 17 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'Cart - $42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveTitle'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p)\u001b[33m.\u001b[39mtoHaveTitle(\u001b[32m'Cart - $42.00'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m    |\u001b[39m                                                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 18 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'generic toBe on textContent'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m p \u001b[33m=>\u001b[39m expect(\u001b[36mawait\u001b[39m p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m)\u001b[33m.\u001b[39mtextContent())\u001b[33m.\u001b[39mtoBe(\u001b[32m'$42.00'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 19 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'awaited soft assertion'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m p \u001b[33m=>\u001b[39m { \u001b[36mawait\u001b[39m expect\u001b[33m.\u001b[39msoft(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$42.00'\u001b[39m)\u001b[33m;\u001b[39m }]\u001b[33m,\u001b[39m\n \u001b[90m 20 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toContainText the observed symptom'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoContainText(\u001b[32m'NaN'\u001b[39m)]\u001b[33m,\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                        "column": 60,
+                        "line": 17
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveTitle\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nExpected: \u001b[32m\"Cart - \u001b[7m$42.00\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"Cart - \u001b[7mNaN\u001b[27m\"\u001b[39m\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveTitle\" with timeout 1000ms\u001b[22m\n\u001b[2m    11 × locator resolved to <html>…</html>\u001b[22m\n\u001b[2m       - unexpected value \"Cart - NaN\"\u001b[22m\n\n\n  15 |   ['valid', 'enabled', 'toBeEnabled', p => expect(p.locator('#buy')).toBeEnabled()],\n  16 |   ['valid', '/new', 'toHaveAttribute', p => expect(p.locator('#link')).toHaveAttribute('href', '/new')],\n> 17 |   ['valid', 'Cart - $42.00', 'toHaveTitle', p => expect(p).toHaveTitle('Cart - $42.00')],\n     |                                                            ^\n  18 |   ['valid', '$42.00', 'generic toBe on textContent', async p => expect(await p.locator('#total').textContent()).toBe('$42.00')],\n  19 |   ['valid', '$42.00', 'awaited soft assertion', async p => { await expect.soft(p.locator('#total')).toHaveText('$42.00'); }],\n  20 |   ['valid', '$42.00', 'not.toContainText the observed symptom', p => expect(p.locator('#total')).not.toContainText('NaN')],\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:17:60)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:21:53.726Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/repo/examples/cart-nan/test-results/assertions-valid-Cart---42-00-toHaveTitle/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                    "column": 60,
+                    "line": 17
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "df947b72b94b29e07e6d-9813325653c1d44b080c",
+          "file": "assertions.spec.mjs",
+          "line": 36,
+          "column": 3
+        },
+        {
+          "title": "valid | $42.00 | generic toBe on textContent",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 10000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 9,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 152,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"$\u001b[7m42.00\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"$\u001b[7mNaN\u001b[27m\"\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"$\u001b[7m42.00\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"$\u001b[7mNaN\u001b[27m\"\u001b[39m\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:18:113\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:80",
+                    "location": {
+                      "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                      "column": 113,
+                      "line": 18
+                    },
+                    "snippet": " \u001b[90m 16 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'/new'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveAttribute'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#link'\u001b[39m))\u001b[33m.\u001b[39mtoHaveAttribute(\u001b[32m'href'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'/new'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 17 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'Cart - $42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveTitle'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p)\u001b[33m.\u001b[39mtoHaveTitle(\u001b[32m'Cart - $42.00'\u001b[39m)]\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 18 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'generic toBe on textContent'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m p \u001b[33m=>\u001b[39m expect(\u001b[36mawait\u001b[39m p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m)\u001b[33m.\u001b[39mtextContent())\u001b[33m.\u001b[39mtoBe(\u001b[32m'$42.00'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m    |\u001b[39m                                                                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 19 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'awaited soft assertion'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m p \u001b[33m=>\u001b[39m { \u001b[36mawait\u001b[39m expect\u001b[33m.\u001b[39msoft(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$42.00'\u001b[39m)\u001b[33m;\u001b[39m }]\u001b[33m,\u001b[39m\n \u001b[90m 20 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toContainText the observed symptom'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoContainText(\u001b[32m'NaN'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 21 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toHaveText the observed value'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$NaN'\u001b[39m)]\u001b[33m,\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                        "column": 113,
+                        "line": 18
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"$\u001b[7m42.00\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"$\u001b[7mNaN\u001b[27m\"\u001b[39m\n\n  16 |   ['valid', '/new', 'toHaveAttribute', p => expect(p.locator('#link')).toHaveAttribute('href', '/new')],\n  17 |   ['valid', 'Cart - $42.00', 'toHaveTitle', p => expect(p).toHaveTitle('Cart - $42.00')],\n> 18 |   ['valid', '$42.00', 'generic toBe on textContent', async p => expect(await p.locator('#total').textContent()).toBe('$42.00')],\n     |                                                                                                                 ^\n  19 |   ['valid', '$42.00', 'awaited soft assertion', async p => { await expect.soft(p.locator('#total')).toHaveText('$42.00'); }],\n  20 |   ['valid', '$42.00', 'not.toContainText the observed symptom', p => expect(p.locator('#total')).not.toContainText('NaN')],\n  21 |   ['valid', '$42.00', 'not.toHaveText the observed value', p => expect(p.locator('#total')).not.toHaveText('$NaN')],\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:18:113\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:80"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:21:55.322Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/repo/examples/cart-nan/test-results/assertions-valid-42-00-generic-toBe-on-textContent/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                    "column": 113,
+                    "line": 18
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "df947b72b94b29e07e6d-10fbd4fbb597b719c6a3",
+          "file": "assertions.spec.mjs",
+          "line": 36,
+          "column": 3
+        },
+        {
+          "title": "valid | $42.00 | awaited soft assertion",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 10000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 10,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 1142,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#total')\nExpected: \u001b[32m\"$\u001b[7m42.00\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"$\u001b[7mNaN\u001b[27m\"\u001b[39m\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"soft toHaveText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"$NaN\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#total')\nExpected: \u001b[32m\"$\u001b[7m42.00\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"$\u001b[7mNaN\u001b[27m\"\u001b[39m\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"soft toHaveText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"$NaN\"\u001b[22m\n\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:19:101)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86",
+                    "location": {
+                      "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                      "column": 101,
+                      "line": 19
+                    },
+                    "snippet": " \u001b[90m 17 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'Cart - $42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'toHaveTitle'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p)\u001b[33m.\u001b[39mtoHaveTitle(\u001b[32m'Cart - $42.00'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 18 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'generic toBe on textContent'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m p \u001b[33m=>\u001b[39m expect(\u001b[36mawait\u001b[39m p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m)\u001b[33m.\u001b[39mtextContent())\u001b[33m.\u001b[39mtoBe(\u001b[32m'$42.00'\u001b[39m)]\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 19 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'awaited soft assertion'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m p \u001b[33m=>\u001b[39m { \u001b[36mawait\u001b[39m expect\u001b[33m.\u001b[39msoft(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$42.00'\u001b[39m)\u001b[33m;\u001b[39m }]\u001b[33m,\u001b[39m\n \u001b[90m    |\u001b[39m                                                                                                     \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 20 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toContainText the observed symptom'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoContainText(\u001b[32m'NaN'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 21 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toHaveText the observed value'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$NaN'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 22 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toHaveText regex on the symptom'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveText(\u001b[35m/NaN/\u001b[39m)]\u001b[33m,\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                        "column": 101,
+                        "line": 19
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#total')\nExpected: \u001b[32m\"$\u001b[7m42.00\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"$\u001b[7mNaN\u001b[27m\"\u001b[39m\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"soft toHaveText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"$NaN\"\u001b[22m\n\n\n  17 |   ['valid', 'Cart - $42.00', 'toHaveTitle', p => expect(p).toHaveTitle('Cart - $42.00')],\n  18 |   ['valid', '$42.00', 'generic toBe on textContent', async p => expect(await p.locator('#total').textContent()).toBe('$42.00')],\n> 19 |   ['valid', '$42.00', 'awaited soft assertion', async p => { await expect.soft(p.locator('#total')).toHaveText('$42.00'); }],\n     |                                                                                                     ^\n  20 |   ['valid', '$42.00', 'not.toContainText the observed symptom', p => expect(p.locator('#total')).not.toContainText('NaN')],\n  21 |   ['valid', '$42.00', 'not.toHaveText the observed value', p => expect(p.locator('#total')).not.toHaveText('$NaN')],\n  22 |   ['valid', '$42.00', 'not.toHaveText regex on the symptom', p => expect(p.locator('#total')).not.toHaveText(/NaN/)],\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:19:101)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:21:55.891Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/repo/examples/cart-nan/test-results/assertions-valid-42-00-awaited-soft-assertion/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                    "column": 101,
+                    "line": 19
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "df947b72b94b29e07e6d-5bba72759a6969360750",
+          "file": "assertions.spec.mjs",
+          "line": 36,
+          "column": 3
+        },
+        {
+          "title": "valid | $42.00 | not.toContainText the observed symptom",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 10000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 11,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 1186,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).not.\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#total')\nExpected substring: not \u001b[32m\"NaN\"\u001b[39m\nReceived string: \u001b[31m\"$\u001b[7mNaN\u001b[27m\"\u001b[39m\nTimeout: 1000ms\n\nCall log:\n\u001b[2m  - Expect \"not toContainText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"$NaN\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).not.\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#total')\nExpected substring: not \u001b[32m\"NaN\"\u001b[39m\nReceived string: \u001b[31m\"$\u001b[7mNaN\u001b[27m\"\u001b[39m\nTimeout: 1000ms\n\nCall log:\n\u001b[2m  - Expect \"not toContainText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"$NaN\"\u001b[22m\n\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:20:102)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86",
+                    "location": {
+                      "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                      "column": 102,
+                      "line": 20
+                    },
+                    "snippet": " \u001b[90m 18 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'generic toBe on textContent'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m p \u001b[33m=>\u001b[39m expect(\u001b[36mawait\u001b[39m p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m)\u001b[33m.\u001b[39mtextContent())\u001b[33m.\u001b[39mtoBe(\u001b[32m'$42.00'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 19 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'awaited soft assertion'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m p \u001b[33m=>\u001b[39m { \u001b[36mawait\u001b[39m expect\u001b[33m.\u001b[39msoft(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$42.00'\u001b[39m)\u001b[33m;\u001b[39m }]\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 20 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toContainText the observed symptom'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoContainText(\u001b[32m'NaN'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m    |\u001b[39m                                                                                                      \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 21 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toHaveText the observed value'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$NaN'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 22 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toHaveText regex on the symptom'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveText(\u001b[35m/NaN/\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 23 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toHaveText regex that the fix also matches'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveText(\u001b[35m/\\d/\u001b[39m)]\u001b[33m,\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                        "column": 102,
+                        "line": 20
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).not.\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#total')\nExpected substring: not \u001b[32m\"NaN\"\u001b[39m\nReceived string: \u001b[31m\"$\u001b[7mNaN\u001b[27m\"\u001b[39m\nTimeout: 1000ms\n\nCall log:\n\u001b[2m  - Expect \"not toContainText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"$NaN\"\u001b[22m\n\n\n  18 |   ['valid', '$42.00', 'generic toBe on textContent', async p => expect(await p.locator('#total').textContent()).toBe('$42.00')],\n  19 |   ['valid', '$42.00', 'awaited soft assertion', async p => { await expect.soft(p.locator('#total')).toHaveText('$42.00'); }],\n> 20 |   ['valid', '$42.00', 'not.toContainText the observed symptom', p => expect(p.locator('#total')).not.toContainText('NaN')],\n     |                                                                                                      ^\n  21 |   ['valid', '$42.00', 'not.toHaveText the observed value', p => expect(p.locator('#total')).not.toHaveText('$NaN')],\n  22 |   ['valid', '$42.00', 'not.toHaveText regex on the symptom', p => expect(p.locator('#total')).not.toHaveText(/NaN/)],\n  23 |   ['invalid', '$42.00', 'not.toHaveText regex that the fix also matches', p => expect(p.locator('#total')).not.toHaveText(/\\d/)],\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:20:102)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:21:57.427Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/repo/examples/cart-nan/test-results/assertions-valid-42-00-not-c2fb0-inText-the-observed-symptom/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                    "column": 102,
+                    "line": 20
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "df947b72b94b29e07e6d-290ae5cf2d2186511812",
+          "file": "assertions.spec.mjs",
+          "line": 36,
+          "column": 3
+        },
+        {
+          "title": "valid | $42.00 | not.toHaveText the observed value",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 10000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 12,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 1173,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).not.\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#total')\nExpected: not \u001b[32m\"$NaN\"\u001b[39m\nReceived: \u001b[31m\"\u001b[7m$NaN\u001b[27m\"\u001b[39m\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"not toHaveText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"$NaN\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).not.\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#total')\nExpected: not \u001b[32m\"$NaN\"\u001b[39m\nReceived: \u001b[31m\"\u001b[7m$NaN\u001b[27m\"\u001b[39m\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"not toHaveText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"$NaN\"\u001b[22m\n\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:21:97)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86",
+                    "location": {
+                      "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                      "column": 97,
+                      "line": 21
+                    },
+                    "snippet": " \u001b[90m 19 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'awaited soft assertion'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m p \u001b[33m=>\u001b[39m { \u001b[36mawait\u001b[39m expect\u001b[33m.\u001b[39msoft(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$42.00'\u001b[39m)\u001b[33m;\u001b[39m }]\u001b[33m,\u001b[39m\n \u001b[90m 20 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toContainText the observed symptom'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoContainText(\u001b[32m'NaN'\u001b[39m)]\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 21 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toHaveText the observed value'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$NaN'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m    |\u001b[39m                                                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 22 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toHaveText regex on the symptom'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveText(\u001b[35m/NaN/\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 23 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toHaveText regex that the fix also matches'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveText(\u001b[35m/\\d/\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 24 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toBeVisible on the total (unrelated)'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoBeVisible()]\u001b[33m,\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                        "column": 97,
+                        "line": 21
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).not.\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#total')\nExpected: not \u001b[32m\"$NaN\"\u001b[39m\nReceived: \u001b[31m\"\u001b[7m$NaN\u001b[27m\"\u001b[39m\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"not toHaveText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"$NaN\"\u001b[22m\n\n\n  19 |   ['valid', '$42.00', 'awaited soft assertion', async p => { await expect.soft(p.locator('#total')).toHaveText('$42.00'); }],\n  20 |   ['valid', '$42.00', 'not.toContainText the observed symptom', p => expect(p.locator('#total')).not.toContainText('NaN')],\n> 21 |   ['valid', '$42.00', 'not.toHaveText the observed value', p => expect(p.locator('#total')).not.toHaveText('$NaN')],\n     |                                                                                                 ^\n  22 |   ['valid', '$42.00', 'not.toHaveText regex on the symptom', p => expect(p.locator('#total')).not.toHaveText(/NaN/)],\n  23 |   ['invalid', '$42.00', 'not.toHaveText regex that the fix also matches', p => expect(p.locator('#total')).not.toHaveText(/\\d/)],\n  24 |   ['invalid', '$42.00', 'not.toBeVisible on the total (unrelated)', p => expect(p.locator('#total')).not.toBeVisible()],\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:21:97)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:21:59.010Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/repo/examples/cart-nan/test-results/assertions-valid-42-00-not-toHaveText-the-observed-value/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                    "column": 97,
+                    "line": 21
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "df947b72b94b29e07e6d-439cccbecff90bbbfa70",
+          "file": "assertions.spec.mjs",
+          "line": 36,
+          "column": 3
+        },
+        {
+          "title": "valid | $42.00 | not.toHaveText regex on the symptom",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 10000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 13,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 1162,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).not.\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#total')\nExpected pattern: not \u001b[32m/NaN/\u001b[39m\nReceived string: \u001b[31m\"$\u001b[7mNaN\u001b[27m\"\u001b[39m\nTimeout: 1000ms\n\nCall log:\n\u001b[2m  - Expect \"not toHaveText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"$NaN\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).not.\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#total')\nExpected pattern: not \u001b[32m/NaN/\u001b[39m\nReceived string: \u001b[31m\"$\u001b[7mNaN\u001b[27m\"\u001b[39m\nTimeout: 1000ms\n\nCall log:\n\u001b[2m  - Expect \"not toHaveText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"$NaN\"\u001b[22m\n\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:22:99)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86",
+                    "location": {
+                      "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                      "column": 99,
+                      "line": 22
+                    },
+                    "snippet": " \u001b[90m 20 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toContainText the observed symptom'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoContainText(\u001b[32m'NaN'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 21 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toHaveText the observed value'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$NaN'\u001b[39m)]\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 22 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toHaveText regex on the symptom'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveText(\u001b[35m/NaN/\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m    |\u001b[39m                                                                                                   \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 23 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toHaveText regex that the fix also matches'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveText(\u001b[35m/\\d/\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 24 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toBeVisible on the total (unrelated)'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoBeVisible()]\u001b[33m,\u001b[39m\n \u001b[90m 25 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toContainText something absent from the bug'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoContainText(\u001b[32m'$'\u001b[39m)]\u001b[33m,\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                        "column": 99,
+                        "line": 22
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).not.\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#total')\nExpected pattern: not \u001b[32m/NaN/\u001b[39m\nReceived string: \u001b[31m\"$\u001b[7mNaN\u001b[27m\"\u001b[39m\nTimeout: 1000ms\n\nCall log:\n\u001b[2m  - Expect \"not toHaveText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"$NaN\"\u001b[22m\n\n\n  20 |   ['valid', '$42.00', 'not.toContainText the observed symptom', p => expect(p.locator('#total')).not.toContainText('NaN')],\n  21 |   ['valid', '$42.00', 'not.toHaveText the observed value', p => expect(p.locator('#total')).not.toHaveText('$NaN')],\n> 22 |   ['valid', '$42.00', 'not.toHaveText regex on the symptom', p => expect(p.locator('#total')).not.toHaveText(/NaN/)],\n     |                                                                                                   ^\n  23 |   ['invalid', '$42.00', 'not.toHaveText regex that the fix also matches', p => expect(p.locator('#total')).not.toHaveText(/\\d/)],\n  24 |   ['invalid', '$42.00', 'not.toBeVisible on the total (unrelated)', p => expect(p.locator('#total')).not.toBeVisible()],\n  25 |   ['invalid', '$42.00', 'not.toContainText something absent from the bug', p => expect(p.locator('#total')).not.toContainText('$')],\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:22:99)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:22:00.579Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/repo/examples/cart-nan/test-results/assertions-valid-42-00-not-toHaveText-regex-on-the-symptom/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                    "column": 99,
+                    "line": 22
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "df947b72b94b29e07e6d-5872b240444575b47b6e",
+          "file": "assertions.spec.mjs",
+          "line": 36,
+          "column": 3
+        },
+        {
+          "title": "invalid | $42.00 | not.toHaveText regex that the fix also matches",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 10000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 14,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 209,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:22:02.178Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "df947b72b94b29e07e6d-5bd56d2bf1be56ae8a39",
+          "file": "assertions.spec.mjs",
+          "line": 36,
+          "column": 3
+        },
+        {
+          "title": "invalid | $42.00 | not.toBeVisible on the total (unrelated)",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 10000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 14,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 1112,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).not.\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#total')\nExpected: not visible\nReceived: visible\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"not toBeVisible\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"visible\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).not.\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#total')\nExpected: not visible\nReceived: visible\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"not toBeVisible\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"visible\"\u001b[22m\n\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:24:106)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86",
+                    "location": {
+                      "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                      "column": 106,
+                      "line": 24
+                    },
+                    "snippet": " \u001b[90m 22 |\u001b[39m   [\u001b[32m'valid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toHaveText regex on the symptom'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveText(\u001b[35m/NaN/\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 23 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toHaveText regex that the fix also matches'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveText(\u001b[35m/\\d/\u001b[39m)]\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 24 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toBeVisible on the total (unrelated)'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoBeVisible()]\u001b[33m,\u001b[39m\n \u001b[90m    |\u001b[39m                                                                                                          \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 25 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toContainText something absent from the bug'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoContainText(\u001b[32m'$'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 26 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'un-awaited soft assertion (test ends first)'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m p \u001b[33m=>\u001b[39m { expect\u001b[33m.\u001b[39msoft(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$42.00'\u001b[39m)\u001b[33m;\u001b[39m }]\u001b[33m,\u001b[39m\n \u001b[90m 27 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'regex that also matches the bug'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[35m/\\$/\u001b[39m)]\u001b[33m,\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                        "column": 106,
+                        "line": 24
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).not.\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#total')\nExpected: not visible\nReceived: visible\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"not toBeVisible\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"visible\"\u001b[22m\n\n\n  22 |   ['valid', '$42.00', 'not.toHaveText regex on the symptom', p => expect(p.locator('#total')).not.toHaveText(/NaN/)],\n  23 |   ['invalid', '$42.00', 'not.toHaveText regex that the fix also matches', p => expect(p.locator('#total')).not.toHaveText(/\\d/)],\n> 24 |   ['invalid', '$42.00', 'not.toBeVisible on the total (unrelated)', p => expect(p.locator('#total')).not.toBeVisible()],\n     |                                                                                                          ^\n  25 |   ['invalid', '$42.00', 'not.toContainText something absent from the bug', p => expect(p.locator('#total')).not.toContainText('$')],\n  26 |   ['invalid', '$42.00', 'un-awaited soft assertion (test ends first)', async p => { expect.soft(p.locator('#total')).toHaveText('$42.00'); }],\n  27 |   ['invalid', '$42.00', 'regex that also matches the bug', p => expect(p.locator('#total')).toHaveText(/\\$/)],\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:24:106)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:22:02.638Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/repo/examples/cart-nan/test-results/assertions-invalid-42-00-n-afc9a-ble-on-the-total-unrelated-/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                    "column": 106,
+                    "line": 24
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "df947b72b94b29e07e6d-bcb97ec31b403f245018",
+          "file": "assertions.spec.mjs",
+          "line": 36,
+          "column": 3
+        },
+        {
+          "title": "invalid | $42.00 | not.toContainText something absent from the bug",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 10000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 15,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 1214,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).not.\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#total')\nExpected substring: not \u001b[32m\"$\"\u001b[39m\nReceived string: \u001b[31m\"\u001b[7m$\u001b[27mNaN\"\u001b[39m\nTimeout: 1000ms\n\nCall log:\n\u001b[2m  - Expect \"not toContainText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"$NaN\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).not.\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#total')\nExpected substring: not \u001b[32m\"$\"\u001b[39m\nReceived string: \u001b[31m\"\u001b[7m$\u001b[27mNaN\"\u001b[39m\nTimeout: 1000ms\n\nCall log:\n\u001b[2m  - Expect \"not toContainText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"$NaN\"\u001b[22m\n\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:25:113)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86",
+                    "location": {
+                      "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                      "column": 113,
+                      "line": 25
+                    },
+                    "snippet": " \u001b[90m 23 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toHaveText regex that the fix also matches'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoHaveText(\u001b[35m/\\d/\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 24 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toBeVisible on the total (unrelated)'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoBeVisible()]\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 25 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toContainText something absent from the bug'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoContainText(\u001b[32m'$'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m    |\u001b[39m                                                                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 26 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'un-awaited soft assertion (test ends first)'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m p \u001b[33m=>\u001b[39m { expect\u001b[33m.\u001b[39msoft(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$42.00'\u001b[39m)\u001b[33m;\u001b[39m }]\u001b[33m,\u001b[39m\n \u001b[90m 27 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'regex that also matches the bug'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[35m/\\$/\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 28 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'wrong selector'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#totl'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$42.00'\u001b[39m)]\u001b[33m,\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                        "column": 113,
+                        "line": 25
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).not.\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#total')\nExpected substring: not \u001b[32m\"$\"\u001b[39m\nReceived string: \u001b[31m\"\u001b[7m$\u001b[27mNaN\"\u001b[39m\nTimeout: 1000ms\n\nCall log:\n\u001b[2m  - Expect \"not toContainText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"$NaN\"\u001b[22m\n\n\n  23 |   ['invalid', '$42.00', 'not.toHaveText regex that the fix also matches', p => expect(p.locator('#total')).not.toHaveText(/\\d/)],\n  24 |   ['invalid', '$42.00', 'not.toBeVisible on the total (unrelated)', p => expect(p.locator('#total')).not.toBeVisible()],\n> 25 |   ['invalid', '$42.00', 'not.toContainText something absent from the bug', p => expect(p.locator('#total')).not.toContainText('$')],\n     |                                                                                                                 ^\n  26 |   ['invalid', '$42.00', 'un-awaited soft assertion (test ends first)', async p => { expect.soft(p.locator('#total')).toHaveText('$42.00'); }],\n  27 |   ['invalid', '$42.00', 'regex that also matches the bug', p => expect(p.locator('#total')).toHaveText(/\\$/)],\n  28 |   ['invalid', '$42.00', 'wrong selector', p => expect(p.locator('#totl')).toHaveText('$42.00')],\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:25:113)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:22:03.977Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/repo/examples/cart-nan/test-results/assertions-invalid-42-00-n-3e37a-mething-absent-from-the-bug/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                    "column": 113,
+                    "line": 25
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "df947b72b94b29e07e6d-b6af4661b2e0c7b4e8d0",
+          "file": "assertions.spec.mjs",
+          "line": 36,
+          "column": 3
+        },
+        {
+          "title": "invalid | $42.00 | un-awaited soft assertion (test ends first)",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 10000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 16,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 154,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#total')\nExpected: \u001b[32m\"$42.00\"\u001b[39m\nError: Test ended.\n\nCall log:\n\u001b[2m  - Expect \"soft toHaveText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m  - Test ended.\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#total')\nExpected: \u001b[32m\"$42.00\"\u001b[39m\nError: Test ended.\n\nCall log:\n\u001b[2m  - Expect \"soft toHaveText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m  - Test ended.\u001b[22m\n\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:26:118)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86",
+                    "location": {
+                      "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                      "column": 118,
+                      "line": 26
+                    },
+                    "snippet": " \u001b[90m 24 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toBeVisible on the total (unrelated)'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoBeVisible()]\u001b[33m,\u001b[39m\n \u001b[90m 25 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'not.toContainText something absent from the bug'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoContainText(\u001b[32m'$'\u001b[39m)]\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 26 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'un-awaited soft assertion (test ends first)'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m p \u001b[33m=>\u001b[39m { expect\u001b[33m.\u001b[39msoft(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$42.00'\u001b[39m)\u001b[33m;\u001b[39m }]\u001b[33m,\u001b[39m\n \u001b[90m    |\u001b[39m                                                                                                                      \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 27 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'regex that also matches the bug'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[35m/\\$/\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 28 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'wrong selector'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#totl'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$42.00'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 29 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'click timeout'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m p\u001b[33m.\u001b[39mlocator(\u001b[32m'#nope'\u001b[39m)\u001b[33m.\u001b[39mclick({ timeout\u001b[33m:\u001b[39m \u001b[35m300\u001b[39m })]\u001b[33m,\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                        "column": 118,
+                        "line": 26
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#total')\nExpected: \u001b[32m\"$42.00\"\u001b[39m\nError: Test ended.\n\nCall log:\n\u001b[2m  - Expect \"soft toHaveText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m  - Test ended.\u001b[22m\n\n\n  24 |   ['invalid', '$42.00', 'not.toBeVisible on the total (unrelated)', p => expect(p.locator('#total')).not.toBeVisible()],\n  25 |   ['invalid', '$42.00', 'not.toContainText something absent from the bug', p => expect(p.locator('#total')).not.toContainText('$')],\n> 26 |   ['invalid', '$42.00', 'un-awaited soft assertion (test ends first)', async p => { expect.soft(p.locator('#total')).toHaveText('$42.00'); }],\n     |                                                                                                                      ^\n  27 |   ['invalid', '$42.00', 'regex that also matches the bug', p => expect(p.locator('#total')).toHaveText(/\\$/)],\n  28 |   ['invalid', '$42.00', 'wrong selector', p => expect(p.locator('#totl')).toHaveText('$42.00')],\n  29 |   ['invalid', '$42.00', 'click timeout', p => p.locator('#nope').click({ timeout: 300 })],\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:26:118)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:22:05.591Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/repo/examples/cart-nan/test-results/assertions-invalid-42-00-u-b6c5a--assertion-test-ends-first-/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                    "column": 118,
+                    "line": 26
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "df947b72b94b29e07e6d-c8f87606034500ffa6d9",
+          "file": "assertions.spec.mjs",
+          "line": 36,
+          "column": 3
+        },
+        {
+          "title": "invalid | $42.00 | regex that also matches the bug",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 10000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 17,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 174,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:22:06.133Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "df947b72b94b29e07e6d-17179873b93ae29fb02a",
+          "file": "assertions.spec.mjs",
+          "line": 36,
+          "column": 3
+        },
+        {
+          "title": "invalid | $42.00 | wrong selector",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 10000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 17,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 1111,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#totl')\nExpected: \u001b[32m\"$42.00\"\u001b[39m\nTimeout: 1000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" locator('#totl') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#totl')\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#totl')\nExpected: \u001b[32m\"$42.00\"\u001b[39m\nTimeout: 1000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" locator('#totl') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#totl')\u001b[22m\n\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:28:75)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86",
+                    "location": {
+                      "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                      "column": 75,
+                      "line": 28
+                    },
+                    "snippet": " \u001b[90m 26 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'un-awaited soft assertion (test ends first)'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m p \u001b[33m=>\u001b[39m { expect\u001b[33m.\u001b[39msoft(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$42.00'\u001b[39m)\u001b[33m;\u001b[39m }]\u001b[33m,\u001b[39m\n \u001b[90m 27 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'regex that also matches the bug'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[35m/\\$/\u001b[39m)]\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 28 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'wrong selector'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#totl'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$42.00'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m    |\u001b[39m                                                                           \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 29 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'click timeout'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m p\u001b[33m.\u001b[39mlocator(\u001b[32m'#nope'\u001b[39m)\u001b[33m.\u001b[39mclick({ timeout\u001b[33m:\u001b[39m \u001b[35m300\u001b[39m })]\u001b[33m,\u001b[39m\n \u001b[90m 30 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'asserts other value'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$40.00'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 31 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'goto error'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m p\u001b[33m.\u001b[39mgoto(\u001b[32m'http://127.0.0.1:9/'\u001b[39m)]\u001b[33m,\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                        "column": 75,
+                        "line": 28
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#totl')\nExpected: \u001b[32m\"$42.00\"\u001b[39m\nTimeout: 1000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" locator('#totl') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#totl')\u001b[22m\n\n\n  26 |   ['invalid', '$42.00', 'un-awaited soft assertion (test ends first)', async p => { expect.soft(p.locator('#total')).toHaveText('$42.00'); }],\n  27 |   ['invalid', '$42.00', 'regex that also matches the bug', p => expect(p.locator('#total')).toHaveText(/\\$/)],\n> 28 |   ['invalid', '$42.00', 'wrong selector', p => expect(p.locator('#totl')).toHaveText('$42.00')],\n     |                                                                           ^\n  29 |   ['invalid', '$42.00', 'click timeout', p => p.locator('#nope').click({ timeout: 300 })],\n  30 |   ['invalid', '$42.00', 'asserts other value', p => expect(p.locator('#total')).toHaveText('$40.00')],\n  31 |   ['invalid', '$42.00', 'goto error', p => p.goto('http://127.0.0.1:9/')],\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:28:75)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:22:06.473Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/repo/examples/cart-nan/test-results/assertions-invalid-42-00-wrong-selector/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                    "column": 75,
+                    "line": 28
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "df947b72b94b29e07e6d-30fdb0ed5fa820af9a21",
+          "file": "assertions.spec.mjs",
+          "line": 36,
+          "column": 3
+        },
+        {
+          "title": "invalid | $42.00 | click timeout",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 10000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 18,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 472,
+                  "error": {
+                    "message": "TimeoutError: locator.click: Timeout 300ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#nope')\u001b[22m\n",
+                    "stack": "TimeoutError: locator.click: Timeout 300ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#nope')\u001b[22m\n\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:29:66)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86",
+                    "location": {
+                      "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                      "column": 66,
+                      "line": 29
+                    },
+                    "snippet": " \u001b[90m 27 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'regex that also matches the bug'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[35m/\\$/\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 28 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'wrong selector'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#totl'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$42.00'\u001b[39m)]\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 29 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'click timeout'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m p\u001b[33m.\u001b[39mlocator(\u001b[32m'#nope'\u001b[39m)\u001b[33m.\u001b[39mclick({ timeout\u001b[33m:\u001b[39m \u001b[35m300\u001b[39m })]\u001b[33m,\u001b[39m\n \u001b[90m    |\u001b[39m                                                                  \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 30 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'asserts other value'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$40.00'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 31 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'goto error'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m p\u001b[33m.\u001b[39mgoto(\u001b[32m'http://127.0.0.1:9/'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 32 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'thrown setup error'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m { \u001b[36mthrow\u001b[39m \u001b[36mnew\u001b[39m \u001b[33mError\u001b[39m(\u001b[32m'seed failed: db down'\u001b[39m)\u001b[33m;\u001b[39m }]\u001b[33m,\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                        "column": 66,
+                        "line": 29
+                      },
+                      "message": "TimeoutError: locator.click: Timeout 300ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#nope')\u001b[22m\n\n\n  27 |   ['invalid', '$42.00', 'regex that also matches the bug', p => expect(p.locator('#total')).toHaveText(/\\$/)],\n  28 |   ['invalid', '$42.00', 'wrong selector', p => expect(p.locator('#totl')).toHaveText('$42.00')],\n> 29 |   ['invalid', '$42.00', 'click timeout', p => p.locator('#nope').click({ timeout: 300 })],\n     |                                                                  ^\n  30 |   ['invalid', '$42.00', 'asserts other value', p => expect(p.locator('#total')).toHaveText('$40.00')],\n  31 |   ['invalid', '$42.00', 'goto error', p => p.goto('http://127.0.0.1:9/')],\n  32 |   ['invalid', '$42.00', 'thrown setup error', () => { throw new Error('seed failed: db down'); }],\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:29:66)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:22:07.836Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/repo/examples/cart-nan/test-results/assertions-invalid-42-00-click-timeout/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                    "column": 66,
+                    "line": 29
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "df947b72b94b29e07e6d-0c1287c8e0bf8b52eb16",
+          "file": "assertions.spec.mjs",
+          "line": 36,
+          "column": 3
+        },
+        {
+          "title": "invalid | $42.00 | asserts other value",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 10000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 19,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 1186,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#total')\nExpected: \u001b[32m\"$\u001b[7m40.00\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"$\u001b[7mNaN\u001b[27m\"\u001b[39m\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"$NaN\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#total')\nExpected: \u001b[32m\"$\u001b[7m40.00\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"$\u001b[7mNaN\u001b[27m\"\u001b[39m\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"$NaN\"\u001b[22m\n\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:30:81)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86",
+                    "location": {
+                      "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                      "column": 81,
+                      "line": 30
+                    },
+                    "snippet": " \u001b[90m 28 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'wrong selector'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#totl'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$42.00'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 29 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'click timeout'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m p\u001b[33m.\u001b[39mlocator(\u001b[32m'#nope'\u001b[39m)\u001b[33m.\u001b[39mclick({ timeout\u001b[33m:\u001b[39m \u001b[35m300\u001b[39m })]\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 30 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'asserts other value'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$40.00'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m    |\u001b[39m                                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 31 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'goto error'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m p\u001b[33m.\u001b[39mgoto(\u001b[32m'http://127.0.0.1:9/'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 32 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'thrown setup error'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m { \u001b[36mthrow\u001b[39m \u001b[36mnew\u001b[39m \u001b[33mError\u001b[39m(\u001b[32m'seed failed: db down'\u001b[39m)\u001b[33m;\u001b[39m }]\u001b[33m,\u001b[39m\n \u001b[90m 33 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'asserts the buggy value (passes)'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$NaN'\u001b[39m)]\u001b[33m,\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                        "column": 81,
+                        "line": 30
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  locator('#total')\nExpected: \u001b[32m\"$\u001b[7m40.00\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"$\u001b[7mNaN\u001b[27m\"\u001b[39m\nTimeout:  1000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" locator('#total') with timeout 1000ms\u001b[22m\n\u001b[2m  - waiting for locator('#total')\u001b[22m\n\u001b[2m    11 × locator resolved to <p id=\"total\">$NaN</p>\u001b[22m\n\u001b[2m       - unexpected value \"$NaN\"\u001b[22m\n\n\n  28 |   ['invalid', '$42.00', 'wrong selector', p => expect(p.locator('#totl')).toHaveText('$42.00')],\n  29 |   ['invalid', '$42.00', 'click timeout', p => p.locator('#nope').click({ timeout: 300 })],\n> 30 |   ['invalid', '$42.00', 'asserts other value', p => expect(p.locator('#total')).toHaveText('$40.00')],\n     |                                                                                 ^\n  31 |   ['invalid', '$42.00', 'goto error', p => p.goto('http://127.0.0.1:9/')],\n  32 |   ['invalid', '$42.00', 'thrown setup error', () => { throw new Error('seed failed: db down'); }],\n  33 |   ['invalid', '$42.00', 'asserts the buggy value (passes)', p => expect(p.locator('#total')).toHaveText('$NaN')],\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:30:81)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:22:08.771Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/repo/examples/cart-nan/test-results/assertions-invalid-42-00-asserts-other-value/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                    "column": 81,
+                    "line": 30
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "df947b72b94b29e07e6d-e390c36ed3a92c2a60b4",
+          "file": "assertions.spec.mjs",
+          "line": 36,
+          "column": 3
+        },
+        {
+          "title": "invalid | $42.00 | goto error",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 10000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 20,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 1233,
+                  "error": {
+                    "message": "Error: page.goto: net::ERR_UNSAFE_PORT at http://127.0.0.1:9/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:9/\", waiting until \"load\"\u001b[22m\n",
+                    "stack": "Error: page.goto: net::ERR_UNSAFE_PORT at http://127.0.0.1:9/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:9/\", waiting until \"load\"\u001b[22m\n\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:31:46)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86",
+                    "location": {
+                      "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                      "column": 46,
+                      "line": 31
+                    },
+                    "snippet": " \u001b[90m 29 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'click timeout'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m p\u001b[33m.\u001b[39mlocator(\u001b[32m'#nope'\u001b[39m)\u001b[33m.\u001b[39mclick({ timeout\u001b[33m:\u001b[39m \u001b[35m300\u001b[39m })]\u001b[33m,\u001b[39m\n \u001b[90m 30 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'asserts other value'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$40.00'\u001b[39m)]\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 31 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'goto error'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m p\u001b[33m.\u001b[39mgoto(\u001b[32m'http://127.0.0.1:9/'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m    |\u001b[39m                                              \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 32 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'thrown setup error'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m { \u001b[36mthrow\u001b[39m \u001b[36mnew\u001b[39m \u001b[33mError\u001b[39m(\u001b[32m'seed failed: db down'\u001b[39m)\u001b[33m;\u001b[39m }]\u001b[33m,\u001b[39m\n \u001b[90m 33 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'asserts the buggy value (passes)'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$NaN'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 34 |\u001b[39m ]\u001b[33m;\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                        "column": 46,
+                        "line": 31
+                      },
+                      "message": "Error: page.goto: net::ERR_UNSAFE_PORT at http://127.0.0.1:9/\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:9/\", waiting until \"load\"\u001b[22m\n\n\n  29 |   ['invalid', '$42.00', 'click timeout', p => p.locator('#nope').click({ timeout: 300 })],\n  30 |   ['invalid', '$42.00', 'asserts other value', p => expect(p.locator('#total')).toHaveText('$40.00')],\n> 31 |   ['invalid', '$42.00', 'goto error', p => p.goto('http://127.0.0.1:9/')],\n     |                                              ^\n  32 |   ['invalid', '$42.00', 'thrown setup error', () => { throw new Error('seed failed: db down'); }],\n  33 |   ['invalid', '$42.00', 'asserts the buggy value (passes)', p => expect(p.locator('#total')).toHaveText('$NaN')],\n  34 | ];\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:31:46)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:22:10.424Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/repo/examples/cart-nan/test-results/assertions-invalid-42-00-goto-error/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                    "column": 46,
+                    "line": 31
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "df947b72b94b29e07e6d-4e3e28114e30abb2ca3e",
+          "file": "assertions.spec.mjs",
+          "line": 36,
+          "column": 3
+        },
+        {
+          "title": "invalid | $42.00 | thrown setup error",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 10000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 21,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 190,
+                  "error": {
+                    "message": "Error: seed failed: db down",
+                    "stack": "Error: seed failed: db down\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:32:61)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86",
+                    "location": {
+                      "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                      "column": 61,
+                      "line": 32
+                    },
+                    "snippet": " \u001b[90m 30 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'asserts other value'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$40.00'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 31 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'goto error'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m p\u001b[33m.\u001b[39mgoto(\u001b[32m'http://127.0.0.1:9/'\u001b[39m)]\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 32 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'thrown setup error'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m { \u001b[36mthrow\u001b[39m \u001b[36mnew\u001b[39m \u001b[33mError\u001b[39m(\u001b[32m'seed failed: db down'\u001b[39m)\u001b[33m;\u001b[39m }]\u001b[33m,\u001b[39m\n \u001b[90m    |\u001b[39m                                                             \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 33 |\u001b[39m   [\u001b[32m'invalid'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'$42.00'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'asserts the buggy value (passes)'\u001b[39m\u001b[33m,\u001b[39m p \u001b[33m=>\u001b[39m expect(p\u001b[33m.\u001b[39mlocator(\u001b[32m'#total'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$NaN'\u001b[39m)]\u001b[33m,\u001b[39m\n \u001b[90m 34 |\u001b[39m ]\u001b[33m;\u001b[39m\n \u001b[90m 35 |\u001b[39m \u001b[36mfor\u001b[39m (\u001b[36mconst\u001b[39m [truth\u001b[33m,\u001b[39m exp\u001b[33m,\u001b[39m name\u001b[33m,\u001b[39m fn] \u001b[36mof\u001b[39m cases)"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                        "column": 61,
+                        "line": 32
+                      },
+                      "message": "Error: seed failed: db down\n\n  30 |   ['invalid', '$42.00', 'asserts other value', p => expect(p.locator('#total')).toHaveText('$40.00')],\n  31 |   ['invalid', '$42.00', 'goto error', p => p.goto('http://127.0.0.1:9/')],\n> 32 |   ['invalid', '$42.00', 'thrown setup error', () => { throw new Error('seed failed: db down'); }],\n     |                                                             ^\n  33 |   ['invalid', '$42.00', 'asserts the buggy value (passes)', p => expect(p.locator('#total')).toHaveText('$NaN')],\n  34 | ];\n  35 | for (const [truth, exp, name, fn] of cases)\n    at fn (/repo/examples/cart-nan/tests/assertions.spec.mjs:32:61)\n    at /repo/examples/cart-nan/tests/assertions.spec.mjs:36:86"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:22:12.246Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/repo/examples/cart-nan/test-results/assertions-invalid-42-00-thrown-setup-error/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/repo/examples/cart-nan/tests/assertions.spec.mjs",
+                    "column": 61,
+                    "line": 32
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "df947b72b94b29e07e6d-18f2aeead89aadba99df",
+          "file": "assertions.spec.mjs",
+          "line": 36,
+          "column": 3
+        },
+        {
+          "title": "invalid | $42.00 | asserts the buggy value (passes)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 10000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 22,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 180,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:22:12.914Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "df947b72b94b29e07e6d-34fd131277cb90211f3c",
+          "file": "assertions.spec.mjs",
+          "line": 36,
+          "column": 3
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-06T15:21:40.345Z",
+    "duration": 33006.318,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 22,
+    "flaky": 0
+  }
+}

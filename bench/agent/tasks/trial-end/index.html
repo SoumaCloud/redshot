@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Billing</title>
+<style>body{font:16px system-ui;margin:3rem;max-width:26rem}#end{font-weight:700}</style></head>
+<body><h1>Your plan</h1>
+<p>Trial started: <span id="start">Dec 1, 2026</span></p>
+<p>Trial length: 7 days</p>
+<p>Your trial ends on <span id="end"></span>. You won't be charged before then.</p>
+<script>
+const start = new Date(2026, 11, 1), trialDays = 7;
+// The trial includes its start day, so the last trial day is start + (days - 1).
+const end = new Date(start); end.setDate(start.getDate() + trialDays - 1);
+document.getElementById('end').textContent = end.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+</script></body></html>

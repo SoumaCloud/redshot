@@ -1,0 +1,15 @@
+{
+  "name": "redshot",
+  "owner": {
+    "name": "SoumaCloud"
+  },
+  "plugins": [
+    {
+      "name": "redshot",
+      "source": "./",
+      "description": "Bug screenshot \u2192 locked red Playwright test.",
+      "category": "testing"
+    }
+  ],
+  "description": "redshot: bug screenshot \u2192 locked red Playwright test"
+}

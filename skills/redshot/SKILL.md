@@ -1,0 +1,45 @@
+---
+name: redshot
+description: Turn a bug screenshot into a failing (red) Playwright regression test that is proven to fail for the reported reason and locked against edits. Use when the user shares a screenshot of a bug, asks to "reproduce this bug", "write a failing test for this", "regression test from screenshot", or runs /redshot.
+---
+
+# redshot
+
+You turn a bug screenshot into a red Playwright test. The test must fail for the reason the screenshot shows, and once locked it is never weakened. The CLI enforces this with a hook, so follow the steps in order.
+
+`RS` below means `<this skill's base directory>/../../scripts/redshot` (the first call builds the binary, about a minute). Use the absolute path; if `redshot` is on PATH, plain `redshot` also works. Run each `RS` call as its own Bash command: chained commands are not trusted.
+
+## 1. Open the case (blindfold goes on)
+`RS new <path-to-screenshot> [--id short-name]` from the project root.
+
+From now until freeze you can only see `.redshot/`. Reads of source, searches and shell reads are denied. This is on purpose: the expected behaviour must come from the screenshot and the user's words, never from the buggy code.
+
+## 2. Write the spec from the screenshot alone
+Look at `.redshot/cases/<id>/artifact.*`, then fill `.redshot/cases/<id>/spec.md`:
+- `Observed: "<exact text visible in the screenshot>"`, e.g. `"$NaN"`
+- `Expected: "<exact text it should show>"`. Derive it from the screenshot (e.g. sum the visible prices) or from the user. If you can't know it, **ask the user**. Never guess.
+- `Steps:` how to reach that screen.
+
+Then run `RS freeze <id>`. The spec is now locked and the blindfold comes off.
+
+## 3. Write the test
+- Read the source now to find selectors and setup.
+- Assert the **frozen Expected value exactly**, e.g. `await expect(locator).toHaveText('$42.00')`.
+- Make `test.fail(); // redshot: known bug` the first line of the test body, so the suite stays green until the fix.
+- Put it where the project keeps Playwright tests.
+
+## 4. Prove it is red for the right reason
+`RS run <id> <test-file>` runs it 3 times and classifies the result by code:
+- `RED_VALID`: the assertion failed on the frozen expected value. The test is locked. Commit the test and `.redshot/`.
+- `RED_INVALID`: a timeout, a missing element, or an assertion on a different value. Fix the **test's setup or selectors**, never the expected value, and run again. Stop after 3 attempts and tell the user what is missing (login, seed data, a URL).
+- `GREEN`: the test passes, so it does not reproduce the bug. Re-check the steps.
+- `FLAKY`: the runs disagree. Make the test deterministic before going on.
+
+## 5. After the bug is fixed
+- Fix the **code**. Editing the locked test is denied: "fix the code, not the test".
+- When the fix is in, run `RS unlock <id> --fixed`. It removes the known-bug marker only if the test now passes 3 out of 3, and keeps the file locked as a regression guard.
+- `RS verify` fails if any locked file changed or was deleted. Suggest adding it to CI.
+
+## Rules
+- Never edit `.redshot/locks.json` or a frozen `spec.md`, and never work around the hook. If a denial looks wrong, tell the user.
+- Report the CLI's verdict line verbatim. Don't summarise a RED_INVALID as success.

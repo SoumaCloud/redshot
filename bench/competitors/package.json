@@ -1,0 +1,2 @@
+{ "name": "redshot-bench-competitors", "private": true, "type": "module",
+  "devDependencies": { "@playwright/test": "1.65.2", "@nizos/probity": "1.10.1" } }

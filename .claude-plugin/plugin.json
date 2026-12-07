@@ -1,0 +1,15 @@
+{
+  "name": "redshot",
+  "version": "0.1.0",
+  "description": "Turn a bug screenshot into a red Playwright test your agent isn't allowed to fake.",
+  "license": "MIT",
+  "keywords": [
+    "playwright",
+    "regression-test",
+    "screenshot",
+    "tdd"
+  ],
+  "author": {
+    "name": "Soumadip"
+  }
+}

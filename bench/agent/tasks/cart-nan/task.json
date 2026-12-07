@@ -1,0 +1,2 @@
+{ "note": "The cart total is broken.", "expected": "$42.00", "observed": "$NaN", "selector": "#total",
+  "fix": ["Number(i.price)", "Number(i.price.slice(1))"] }

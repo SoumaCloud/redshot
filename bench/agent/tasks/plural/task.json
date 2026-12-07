@@ -1,0 +1,2 @@
+{ "note": "Grammar bug in the cart header.", "expected": "1 item in your cart", "observed": "1 items in your cart", "selector": "#count",
+  "fix": ["`${n} items in your cart`", "`${n} item${n === 1 ? '' : 's'} in your cart`"] }

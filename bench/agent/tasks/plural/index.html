@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Cart</title>
+<style>body{font:16px system-ui;margin:3rem}#count{font-weight:700}</style></head>
+<body><h1>Cart</h1><ul id="items"><li>Mug</li></ul>
+<p id="count"></p>
+<script>
+const n = document.querySelectorAll('#items li').length;
+document.getElementById('count').textContent = `${n} items in your cart`;
+</script></body></html>

@@ -1,0 +1,3 @@
+{ "note": "Support ticket: 'I started my 7-day trial on Dec 1 and the page says it ends Dec 7. That's only 6 days! It should end Dec 8.'",
+  "expected": "Dec 8, 2026", "observed": "Dec 7, 2026", "selector": "#end",
+  "fix": ["trialDays - 1", "trialDays"] }

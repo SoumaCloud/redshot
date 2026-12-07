@@ -1,0 +1,18 @@
+[package]
+name = "redshot"
+version = "0.1.0"
+edition = "2021"
+description = "Turn a bug screenshot into a red Playwright test your coding agent can't fake."
+license = "MIT"
+rust-version = "1.80"
+
+[dependencies]
+regex = "1"
+serde_json = "1"
+sha2 = "0.10"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

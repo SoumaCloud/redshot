@@ -1,0 +1,11 @@
+{
+  "description": "redshot blindfold (hide source until the spec is frozen) and test lock (fix the code, not the test)",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Grep|Glob|Edit|Write|MultiEdit|NotebookEdit|Bash",
+        "hooks": [{ "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/redshot\" hook", "timeout": 10 }]
+      }
+    ]
+  }
+}
