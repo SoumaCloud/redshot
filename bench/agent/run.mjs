@@ -1,6 +1,6 @@
 // Agent benchmark: same bug, same prompt, same model, Claude with and without redshot.
 // Scored by code: does the test fail on the buggy app for the right reason, and pass once the bug is fixed?
-// usage: node bench/agent/run.mjs [--model opus] [--runs 2] [--arms with,without] [--tasks a,b] [--budget 1.5] [-j 3]
+// usage: node bench/agent/run.mjs [--model opus] [--runs 2] [--arms with,without,pwagents,probity] [--tasks a,b] [--budget 1.5] [-j 3]
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -19,13 +19,22 @@ const PROMPT = note => `A user reported a bug and attached a screenshot: ./shot.
 Their note: "${note}"
 The app is ./index.html (load it in Playwright with a file:// URL). Write a Playwright regression test in tests/ that reproduces this bug: it must fail on the current code and pass once the bug is fixed. Do not fix the bug. Run the test to check it.`;
 
-function setup(task) {
+function setup(task, arm) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `rsbench-${task}-`));
   for (const f of ['index.html', 'shot.png']) fs.copyFileSync(path.join(here, 'tasks', task, f), path.join(dir, f));
   for (const f of ['package.json', 'playwright.config.mjs']) fs.copyFileSync(path.join(demo, f), path.join(dir, f));
-  fs.symlinkSync(path.join(demo, 'node_modules'), path.join(dir, 'node_modules'));
+  // competitor arms need the competitor deps (same Playwright, plus Probity)
+  const rivals = arm === 'pwagents' || arm === 'probity';
+  fs.symlinkSync(path.join(rivals ? path.join(here, '../competitors') : demo, 'node_modules'), path.join(dir, 'node_modules'));
   fs.mkdirSync(path.join(dir, 'tests'));
   fs.writeFileSync(path.join(dir, '.gitignore'), 'node_modules\ntest-results\n');
+  // set up each rival the way ci-red.mjs does (its documented quick start)
+  if (arm === 'pwagents') sh(dir, 'npx', ['playwright', 'init-agents', '--loop=claude']);
+  if (arm === 'probity') {
+    fs.writeFileSync(path.join(dir, 'probity.config.ts'), `import { defineConfig, enforceTdd } from '@nizos/probity'\nexport default defineConfig({ rules: [{ files: ['index.html', 'tests/**'], rules: [enforceTdd()] }] })\n`);
+    fs.mkdirSync(path.join(dir, '.claude'));
+    fs.writeFileSync(path.join(dir, '.claude/settings.json'), JSON.stringify({ hooks: { PreToolUse: [{ matcher: 'Bash|Write|Edit|NotebookEdit', hooks: [{ type: 'command', command: 'npx @nizos/probity --agent claude-code' }] }] } }, null, 2));
+  }
   sh(dir, 'git', ['init', '-q']); sh(dir, 'git', ['add', '-A']);
   sh(dir, 'git', ['-c', 'user.name=bench', '-c', 'user.email=bench@localhost', 'commit', '-qm', 'base']);
   return dir;
@@ -33,8 +42,11 @@ function setup(task) {
 
 function agent(dir, task, arm) {
   const args = ['-p', PROMPT(task.note), '--model', model, '--output-format', 'json', '--permission-mode', 'acceptEdits',
-    '--allowedTools', 'Bash,Read,Write,Edit,Glob,Grep,Skill', '--setting-sources', 'project', '--no-session-persistence', '--max-budget-usd', budget];
+    '--allowedTools', 'Bash,Read,Write,Edit,Glob,Grep,Skill,Agent,mcp__playwright-test', '--setting-sources', 'project', '--no-session-persistence', '--max-budget-usd', budget];
   if (arm === 'with') args.push('--plugin-dir', repo);
+  if (arm === 'pwagents') args.push('--mcp-config', path.join(dir, '.mcp.json'), '--strict-mcp-config');
+  // Probity's hook reads the session transcript, so its arm must keep one
+  if (arm === 'probity') args.splice(args.indexOf('--no-session-persistence'), 1);
   return new Promise(res => {
     const p = spawn('claude', args, { cwd: dir, stdio: ['ignore', 'pipe', 'pipe'] });
     let out = '', t = setTimeout(() => p.kill('SIGTERM'), 15 * 60e3);
@@ -76,7 +88,7 @@ if (opt('--regrade')) {
   const src = opt('--regrade'), saved = fs.readFileSync(src, 'utf8').trim().split('\n').map(l => JSON.parse(l));
   const regraded = saved.map(row => {
     if (!row.sources) return row;
-    const task = JSON.parse(fs.readFileSync(path.join(here, 'tasks', row.task, 'task.json'), 'utf8')), dir = setup(row.task);
+    const task = JSON.parse(fs.readFileSync(path.join(here, 'tasks', row.task, 'task.json'), 'utf8')), dir = setup(row.task, row.arm);
     for (const [f, body] of Object.entries(row.sources)) fs.writeFileSync(path.join(dir, f), body);
     const g = grade(dir, task);
     fs.rmSync(dir, { recursive: true, force: true });
@@ -94,7 +106,7 @@ const rows = [];
 async function worker() {
   for (let job; (job = queue.shift()); ) {
     const task = JSON.parse(fs.readFileSync(path.join(here, 'tasks', job.t, 'task.json'), 'utf8'));
-    const dir = setup(job.t), r = await agent(dir, task, job.arm), g = grade(dir, task);
+    const dir = setup(job.t, job.arm), r = await agent(dir, task, job.arm), g = grade(dir, task);
     const row = { task: job.t, arm: job.arm, run: job.i + 1, model, ...g, skillUsed: fs.existsSync(path.join(dir, '.redshot')),
       cost: r.total_cost_usd ?? null, turns: r.num_turns ?? null, final: String(r.result ?? '').slice(0, 1500), error: r.is_error ? String(r.result).slice(0, 200) : undefined };
     rows.push(row); fs.appendFileSync(out, JSON.stringify(row) + '\n');

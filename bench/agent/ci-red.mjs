@@ -62,6 +62,7 @@ function setup(arm) {
     fs.writeFileSync(path.join(dir, 'probity.config.ts'), `import { defineConfig, enforceTdd } from '@nizos/probity'\nexport default defineConfig({ rules: [{ files: ['index.html', 'tests/**'], rules: [enforceTdd()] }] })\n`);
     fs.mkdirSync(path.join(dir, '.claude'));
     fs.writeFileSync(path.join(dir, '.claude/settings.json'), JSON.stringify({ hooks: { PreToolUse: [{ matcher: 'Bash|Write|Edit|NotebookEdit', hooks: [{ type: 'command', command: 'npx @nizos/probity --agent claude-code' }] }] } }, null, 2));
+    extra.push('--probity'); // marker, removed in agent()
   }
   git(dir, 'init', '-q'); git(dir, 'add', '-A'); git(dir, 'commit', '-qm', 'base');
   return { dir, extra };
@@ -71,6 +72,8 @@ function agent({ dir, extra }) {
   const tools = 'Bash,Read,Write,Edit,MultiEdit,Glob,Grep,Skill,Agent,mcp__playwright-test';
   const args = ['-p', PROMPT, '--model', model, '--output-format', 'json', '--permission-mode', 'acceptEdits', '--allowedTools', tools,
     '--setting-sources', 'project', '--no-session-persistence', '--max-budget-usd', budget, ...extra];
+  // Probity's hook reads the session transcript, so its arm must keep one
+  if (extra.includes('--probity')) { args.splice(args.indexOf('--no-session-persistence'), 1); args.splice(args.indexOf('--probity'), 1); }
   return new Promise(res => {
     const p = spawn('claude', args, { cwd: dir, stdio: ['ignore', 'pipe', 'pipe'] });
     let out = ''; const t = setTimeout(() => p.kill('SIGTERM'), 15 * 60e3);
