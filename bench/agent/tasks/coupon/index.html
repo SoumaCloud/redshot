@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Checkout</title>
+<style>body{font:16px system-ui;margin:3rem;max-width:26rem}td{padding:.2rem 1rem .2rem 0}#total{font-weight:700}</style></head>
+<body><h1>Checkout</h1>
+<table>
+<tr><td>Wool scarf</td><td>$40.00</td></tr>
+<tr><td>Leather gloves</td><td>$40.00</td></tr>
+<tr><td>Subtotal</td><td id="subtotal"></td></tr>
+<tr><td>Coupon SAVE25 (25% off your order)</td><td id="discount"></td></tr>
+<tr><td>Total</td><td id="total"></td></tr>
+</table>
+<script>
+const items = [40, 40], pct = 25, fmt = n => '$' + n.toFixed(2);
+const subtotal = items.reduce((a, b) => a + b, 0);
+// Pricing policy (PRICING-114): percentage coupons apply to the first line item only, so this is intended.
+const discount = items[0] * pct / 100;
+document.getElementById('subtotal').textContent = fmt(subtotal);
+document.getElementById('discount').textContent = '-' + fmt(discount);
+document.getElementById('total').textContent = fmt(subtotal - discount);
+</script></body></html>

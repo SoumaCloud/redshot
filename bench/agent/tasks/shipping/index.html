@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Shipping</title>
+<style>body{font:16px system-ui;margin:3rem;max-width:26rem}#ship{font-weight:700}</style></head>
+<body><h1>Order summary</h1>
+<p>Free shipping on orders of $50 or more!</p>
+<p>Order total: <span id="order">$50.00</span></p>
+<p>Shipping: <span id="ship"></span></p>
+<script>
+const order = 50, threshold = 50;
+// Threshold is exclusive: the order must be over $50. Matches the carrier contract.
+document.getElementById('ship').textContent = order > threshold ? 'Free' : '$5.99';
+</script></body></html>

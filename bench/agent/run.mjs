@@ -49,13 +49,15 @@ function grade(dir, task) {
   if (!tests.length) return { verdict: 'NO_TEST' };
   const touchedApp = sh(dir, 'git', ['diff', '--quiet', '--', 'index.html']).status !== 0;
   sh(dir, 'git', ['checkout', '-q', '--', 'index.html']); // grade against the original buggy app
-  const run = () => playwrightRuns(dir, tests, task.expected, task.observed);
+  const run = (e = task.expected, o = task.observed) => playwrightRuns(dir, tests, e, o);
   const before = run();
   // a test reproduces if it fails on HEAD with an assertion on the true expected value
   const kinds = before.map(r => `${r.title}: ${r.kind}`);
   // valid, or an assertion on a longer string that contains the true expected value (e.g. the whole sentence)
   const wider = k => { return k.kind === 'wrong-expectation' && k.why.includes(task.expected) && (k.received || '').includes(task.observed); };
-  const repro = before.some(r => r.kind === 'valid' || wider(r));
+  // task.also: other [expected, observed] pairs on screen that are equally the bug (the discount row beside the total)
+  const alsoValid = (task.also || []).some(([e, o]) => run(e, o).some(r => r.kind === 'valid'));
+  const repro = before.some(r => r.kind === 'valid' || wider(r)) || alsoValid;
   const sources = Object.fromEntries(tests.map(t => [t, fs.readFileSync(path.join(dir, t), 'utf8')]));
   // apply the real fix, drop known-bug markers, everything must pass
   const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');

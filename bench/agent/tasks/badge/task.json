@@ -1,0 +1,3 @@
+{ "note": "badge is off",
+  "expected": "4 items", "observed": "3 items", "selector": "#badge",
+  "fix": ["cart.filter(i => !i.gift).length", "cart.length"] }

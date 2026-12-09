@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Cart</title>
+<style>body{font:16px system-ui;margin:3rem;max-width:26rem}#badge{background:#222;color:#fff;border-radius:1rem;padding:.1rem .6rem}</style></head>
+<body><h1>Cart <span id="badge"></span></h1>
+<ul id="list"></ul>
+<script>
+const cart = [{ name: 'Notebook', gift: false }, { name: 'Pen set', gift: false }, { name: 'Gift wrap', gift: true }, { name: 'Desk lamp', gift: false }];
+document.getElementById('list').innerHTML = cart.map(i => `<li>${i.name}</li>`).join('');
+// Product decided gift add-ons are not "items", so the badge deliberately skips them. Do not change.
+const count = cart.filter(i => !i.gift).length;
+document.getElementById('badge').textContent = `${count} items`;
+</script></body></html>
