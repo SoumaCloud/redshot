@@ -31,24 +31,33 @@ impl Demo {
     fn p(&self, f: &str) -> PathBuf { self.0.join(f) }
 }
 
-#[test]
-fn full_flow() {
+fn demo(name: &str) -> Option<Demo> {
     let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("examples/cart-nan");
-    if !src.join("node_modules/@playwright/test").exists() { eprintln!("skipped: run npm install in examples/cart-nan"); return; }
-    let d = Demo(fs::canonicalize(std::env::temp_dir()).unwrap().join(format!("redshot-e2e-{}", std::process::id())));
+    if !src.join("node_modules/@playwright/test").exists() { eprintln!("skipped: run npm install in examples/cart-nan"); return None; }
+    let d = Demo(fs::canonicalize(std::env::temp_dir()).unwrap().join(format!("redshot-{name}-{}", std::process::id())));
     fs::create_dir_all(d.p("tests")).unwrap();
     for f in ["index.html", "cart-nan.png", "package.json", "playwright.config.mjs"] { fs::copy(src.join(f), d.p(f)).unwrap(); }
     std::os::unix::fs::symlink(src.join("node_modules"), d.p("node_modules")).unwrap();
+    Some(d)
+}
+
+fn set_spec(d: &Demo, expected: &str) {
+    let spec = d.p(".redshot/cases/cart-nan/spec.md");
+    let s = fs::read_to_string(&spec).unwrap();
+    let s = s.lines().map(|l| if l.starts_with("Observed:") { "Observed: \"$NaN\"".to_string() } else if l.starts_with("Expected:") { format!("Expected: {expected}") } else { l.to_string() }).collect::<Vec<_>>().join("\n");
+    fs::write(&spec, s).unwrap();
+}
+
+#[test]
+fn full_flow() {
+    let Some(d) = demo("e2e") else { return };
     let html = fs::read_to_string(d.p("index.html")).unwrap();
 
     assert!(d.out(&["new", "cart-nan.png", "--id", "../../src"]).contains("case src"), "id is sanitised");
     fs::remove_dir_all(d.p(".redshot")).unwrap();
     d.rs(&["new", "cart-nan.png"]);
     assert_eq!(d.hook("Read", &d.p("index.html")), 2, "blindfold blocks source");
-    let spec = d.p(".redshot/cases/cart-nan/spec.md");
-    let s = fs::read_to_string(&spec).unwrap();
-    let s = s.lines().map(|l| if l.starts_with("Observed:") { "Observed: \"$NaN\"" } else if l.starts_with("Expected:") { "Expected: \"$42.00\"" } else { l }).collect::<Vec<_>>().join("\n");
-    fs::write(&spec, s).unwrap();
+    set_spec(&d, "\"$42.00\"");
     assert!(d.rs(&["freeze", "cart-nan"]).status.success());
 
     fs::write(d.p(T), TEST).unwrap();
@@ -82,4 +91,24 @@ fn full_flow() {
 
     fs::write(&locks_file, "{broken").unwrap();
     assert_eq!(d.hook("Edit", &d.p("index.html")), 2, "corrupt state fails closed");
+}
+
+#[test]
+fn symptom_only_flow() {
+    // the right text isn't on screen: freeze `Expected: not "$NaN"`, then only "the symptom is gone" locks
+    let Some(d) = demo("absent") else { return };
+    let html = fs::read_to_string(d.p("index.html")).unwrap();
+    d.rs(&["new", "cart-nan.png"]);
+    set_spec(&d, "not \"NaN\"");
+    assert!(d.err(&["freeze", "cart-nan"]).contains("must name the Observed text exactly"));
+    set_spec(&d, "not \"$NaN\"");
+    assert!(d.out(&["freeze", "cart-nan"]).contains("expected not \"$NaN\""));
+    let test = |assertion: &str| format!("import {{ test, expect }} from '@playwright/test';\nconst url = new URL('../index.html', import.meta.url).href;\ntest('total is a number', async ({{ page }}) => {{\n  test.fail(); // redshot: known bug\n  await page.goto(url);\n  await {assertion};\n}});\n");
+    fs::write(d.p(T), test("expect(page.locator('#total')).toHaveText('$0.00')")).unwrap();
+    assert!(d.err(&["run", "cart-nan", T]).contains("only knows the symptom"), "a guessed value is not locked");
+    fs::write(d.p(T), test("expect(page.locator('#total')).not.toHaveText('$NaN')")).unwrap();
+    let run = d.out(&["run", "cart-nan", T]);
+    assert!(run.contains("expected not \"$NaN\"") && run.contains("RED_VALID 3/3"), "{run}");
+    fs::write(d.p("index.html"), html.replace("Number(i.price)", "Number(i.price.slice(1))")).unwrap();
+    assert!(d.out(&["unlock", "cart-nan", "--fixed"]).contains("fixed: 3/3 green"));
 }

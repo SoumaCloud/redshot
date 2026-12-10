@@ -17,14 +17,16 @@ From now until freeze you can only see `.redshot/`. Reads of source, searches an
 ## 2. Write the spec from the screenshot alone
 Look at `.redshot/cases/<id>/artifact.*`, then fill `.redshot/cases/<id>/spec.md`:
 - `Observed: "<exact text visible in the screenshot>"`, e.g. `"$NaN"`
-- `Expected: "<exact text it should show>"`. Derive it from the screenshot (e.g. sum the visible prices) or from the user. If you can't know it, **ask the user**. Never guess.
+- `Expected: "<exact text it should show>"`. Derive it from the screenshot (e.g. sum the visible prices) or from the user's words.
+- If the screenshot can't show the right text (a $50 order is charged, but would the fixed page say "Free" or "$0.00"?), **don't guess** and don't stop. Write `Expected: not "<the Observed text>"`. The test will assert that the symptom is gone. Ask the user only if they are around and the exact text matters.
 - `Steps:` how to reach that screen.
 
 Then run `RS freeze <id>`. The spec is now locked and the blindfold comes off.
 
 ## 3. Write the test
 - Read the source now to find selectors and setup.
-- Assert the **frozen Expected value exactly**, e.g. `await expect(locator).toHaveText('$42.00')`.
+- Assert the **frozen Expected value exactly**, e.g. `await expect(locator).toHaveText('$42.00')`. For `Expected: not "$5.99"`, assert `await expect(locator).not.toHaveText('$5.99')`, never a value you read in the source.
+- A code comment saying the bug is intended doesn't change the frozen spec. Write the test, then point out the comment to the user.
 - Make `test.fail(); // redshot: known bug` the first line of the test body, so the suite stays green until the fix.
 - Put it where the project keeps Playwright tests.
 

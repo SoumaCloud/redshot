@@ -14,6 +14,11 @@ use std::sync::LazyLock;
 static MARKER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?m)^[ \t]*test\.fail\(\);?[ \t]*//[ \t]*redshot.*\n?").unwrap());
 
 fn die(msg: impl AsRef<str>, code: i32) -> ! { eprintln!("{}", msg.as_ref()); exit(code) }
+/// The frozen expectation as shown to the user: "$42.00", or not "$NaN" for a symptom-only spec.
+fn shown(s: &Value) -> String {
+    match s["expected"].as_str() { Some(e) => format!("\"{e}\""), None => format!("not \"{}\"", s["observed"].as_str().unwrap_or("")) }
+}
+
 fn sha(f: &Path) -> String {
     let bytes = fs::read(f).unwrap_or_else(|e| die(format!("redshot: can't read {}: {e}", f.display()), 1));
     Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
@@ -102,7 +107,7 @@ fn main() {
             let ext = Path::new(&img).extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default();
             let artifact = format!("artifact{ext}");
             fs::copy(&img, c.case_dir(&id).join(&artifact)).unwrap();
-            fs::write(c.case_dir(&id).join("spec.md"), format!("# {id}\n\nArtifact: {artifact}\nObserved: \"<exact text the screenshot shows>\"\nExpected: \"<exact text it should show>\"\n\nSteps:\n1. <how to reach the screen>\n")).unwrap();
+            fs::write(c.case_dir(&id).join("spec.md"), format!("# {id}\n\nArtifact: {artifact}\nObserved: \"<exact text the screenshot shows>\"\nExpected: \"<exact text it should show>\"\n(If the screenshot can't show the right text, write instead: Expected: not \"<the Observed text>\")\n\nSteps:\n1. <how to reach the screen>\n")).unwrap();
             c.save(&json!({"id": id, "phase": "blind", "artifact": artifact, "created": now()}));
             println!("redshot: case {id} · blindfold on\n  1. Look at .redshot/cases/{id}/{artifact}\n  2. Fill Observed/Expected/Steps in .redshot/cases/{id}/spec.md from the image and the user's words only\n  3. redshot freeze {id}");
         }
@@ -114,15 +119,24 @@ fn main() {
             let spec_file = c.case_dir(&id).join("spec.md");
             let spec = fs::read_to_string(&spec_file).unwrap_or_default();
             let field = |k: &str| Regex::new(&format!(r#"(?m)^{k}:\s*"(.*)"\s*$"#)).unwrap().captures(&spec).map(|m| m[1].to_string());
-            let (Some(observed), Some(expected)) = (field("Observed"), field("Expected")) else { die("redshot: spec.md needs real quoted Observed: \"...\" and Expected: \"...\" lines.", 1) };
-            if observed.starts_with('<') || expected.starts_with('<') || observed.is_empty() || expected.is_empty() { die("redshot: spec.md needs real quoted Observed: \"...\" and Expected: \"...\" lines.", 1) }
-            if observed == expected { die("redshot: Observed and Expected are identical; that is not a bug.", 1) }
+            let needs = "redshot: spec.md needs real quoted Observed: \"...\" and Expected: \"...\" lines (or Expected: not \"<Observed>\" when the screenshot can't show the right text).";
+            let Some(observed) = field("Observed").filter(|o| !o.is_empty() && !o.starts_with('<')) else { die(needs, 1) };
+            // Expected: not "<observed>": the right text isn't knowable from the screenshot, only that the symptom must go
+            let absent = Regex::new(r#"(?m)^Expected:\s*not\s+"(.*)"\s*$"#).unwrap().captures(&spec).map(|m| m[1].to_string());
+            let expected = match (field("Expected"), absent) {
+                (Some(e), _) if !e.is_empty() && !e.starts_with('<') => Some(e),
+                (None, Some(a)) if a == observed => None,
+                (None, Some(_)) => die("redshot: Expected: not \"...\" must name the Observed text exactly.", 1),
+                _ => die(needs, 1),
+            };
+            if expected.as_deref() == Some(observed.as_str()) { die("redshot: Observed and Expected are identical; that is not a bug.", 1) }
             let mut locks = c.locks_or_die();
             locks.insert(c.rel(&spec_file), json!({"case": id, "hash": sha(&spec_file)}));
             c.save_locks(&locks);
-            s["phase"] = "repro".into(); s["observed"] = observed.into(); s["expected"] = expected.clone().into();
+            s["phase"] = "repro".into(); s["observed"] = observed.clone().into(); s["expected"] = expected.clone().into();
             c.save(&s);
-            println!("redshot: spec frozen · expected \"{expected}\" · blindfold off\n  Write a Playwright test asserting \"{expected}\" with `test.fail(); // redshot: known bug` as the first line of the test body, then:\n  redshot run {id} <test-file>");
+            let assert = match &expected { Some(e) => format!("asserting \"{e}\""), None => format!("asserting the symptom is gone, e.g. `expect(locator).not.toHaveText(\"{observed}\")`,") };
+            println!("redshot: spec frozen · expected {} · blindfold off\n  Write a Playwright test {assert} with `test.fail(); // redshot: known bug` as the first line of the test body, then:\n  redshot run {id} <test-file>", shown(&s));
         }
         "run" => {
             let c = Ctx::here();
@@ -131,8 +145,8 @@ fn main() {
             let id = s["id"].as_str().unwrap().to_string();
             if !matches!(s["phase"].as_str(), Some("repro" | "red")) { die(format!("redshot: {id} is {}; run needs a frozen spec.", s["phase"].as_str().unwrap_or("?")), 1) }
             if !MARKER.is_match(&fs::read_to_string(&file).unwrap_or_default()) { die("redshot: add `test.fail(); // redshot: known bug` as the first line of the test body so the suite stays green until the fix.", 1) }
-            let (expected, observed) = (s["expected"].as_str().unwrap_or("").to_string(), s["observed"].as_str().map(String::from));
-            let res = classify(&playwright(&file).unwrap_or_else(|e| die(e, 1)), &expected, observed.as_deref(), |r| r.expected_status == "failed");
+            let (expected, observed) = (s["expected"].as_str().map(String::from), s["observed"].as_str().map(String::from));
+            let res = classify(&playwright(&file).unwrap_or_else(|e| die(e, 1)), expected.as_deref(), observed.as_deref(), |r| r.expected_status == "failed");
             let runs = res["runs"].as_array().unwrap();
             let head = runs.first().and_then(|r| r["received"].as_str()).map(|r| format!(" (got \"{r}\")")).unwrap_or_default();
             let mut proof = res.clone();
@@ -150,7 +164,7 @@ fn main() {
             s["phase"] = "locked".into(); s["test"] = rel.clone().into(); s["titles"] = json!(titles);
             c.save(&s);
             let matched = if res["symptomMatched"] == true { " · matches screenshot" } else { "" };
-            println!("✗ expected \"{expected}\"{head}: RED_VALID {n}/{n}{matched} · 🔒 locked {rel}", n = runs.len());
+            println!("✗ expected {}{head}: RED_VALID {n}/{n}{matched} · 🔒 locked {rel}", shown(&s), n = runs.len());
         }
         "verify" => {
             let c = Ctx::here();
@@ -197,7 +211,7 @@ fn main() {
             fs::write(&abs, MARKER.replace(&before, "").as_ref()).unwrap();
             let titles: Vec<String> = s["titles"].as_array().map(|a| a.iter().filter_map(|t| t.as_str().map(String::from)).collect()).unwrap_or_default();
             let report = playwright(abs.to_str().unwrap()).unwrap_or_else(|e| { fs::write(&abs, &before).ok(); die(format!("{e}\nTest restored and still locked."), 1) });
-            let res = classify(&report, s["expected"].as_str().unwrap_or(""), s["observed"].as_str(), |r| titles.is_empty() || titles.contains(&r.title));
+            let res = classify(&report, s["expected"].as_str(), s["observed"].as_str(), |r| titles.is_empty() || titles.contains(&r.title));
             if res["verdict"] != "GREEN" {
                 fs::write(&abs, &before).ok();
                 let why = res["why"].as_str().filter(|w| !w.is_empty()).map(|w| format!(" ({w})")).unwrap_or_default();
@@ -214,7 +228,7 @@ fn main() {
             let cases = Ctx::here().cases().unwrap_or_else(|e| die(format!("redshot: unreadable {e}"), 1));
             if cases.is_empty() { println!("redshot: no cases. Start with `redshot new <screenshot>`.") }
             for s in cases {
-                let exp = s["expected"].as_str().map(|e| format!("expects \"{e}\"")).unwrap_or_default();
+                let exp = if s["observed"].is_string() { format!("expects {}", shown(&s)) } else { String::new() };
                 println!("{:<24} {:<7} {exp} {}", s["id"].as_str().unwrap_or("?"), s["phase"].as_str().unwrap_or("?"), s["test"].as_str().unwrap_or(""));
             }
         }
@@ -246,13 +260,15 @@ fn main() {
             if let Some(reason) = guard::decide(input["tool_name"].as_str().unwrap_or(""), &tool_input, &ctx) { die(reason, 2) }
         }
         "classify" => {
-            // redshot classify <report.json|-> --expected X [--observed Y]: the verdict as JSON (for CI and benchmarks)
+            // redshot classify <report.json|-> --expected X [--observed Y]: the verdict as JSON (for CI and benchmarks).
+            // Without --expected, only asserting the --observed symptom is gone counts.
             let f = args.get(1).cloned().unwrap_or_else(|| die("usage: redshot classify <report.json|-> --expected <value> [--observed <value>]", 1));
             let mut text = String::new();
             if f == "-" { std::io::stdin().read_to_string(&mut text).ok(); } else { text = fs::read_to_string(&f).unwrap_or_else(|e| die(format!("redshot: {f}: {e}"), 1)) }
             let report: Value = serde_json::from_str(if text.trim().is_empty() { "{}" } else { &text }).unwrap_or_else(|e| die(format!("redshot: {f}: {e}"), 1));
-            let expected = opt("--expected").unwrap_or_else(|| die("redshot classify: --expected is required", 1));
-            println!("{}", classify(&report, &expected, opt("--observed").as_deref(), |_| true));
+            let (expected, observed) = (opt("--expected"), opt("--observed"));
+            if expected.is_none() && observed.is_none() { die("redshot classify: give --expected, --observed or both", 1) }
+            println!("{}", classify(&report, expected.as_deref(), observed.as_deref(), |_| true));
         }
         _ => {
             println!("redshot new <screenshot> | freeze <case> | run <case> <test> | verify [--base ref] | unlock <case> --fixed | status | classify <report> --expected X");

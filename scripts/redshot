@@ -3,6 +3,8 @@
 # without a binary it blocks only inside a project that has an active .redshot case (fail closed).
 case $0 in /*/scripts/redshot) root=${0%/scripts/redshot} ;; *) root=$(cd "$(dirname "$0")/.." && pwd) ;; esac # no subshell on the hot path
 bin="$root/target/release/redshot"
+# a redshot already on PATH (a release binary or `cargo install`) saves the first-run build
+[ -x "$bin" ] || { p=$(command -v redshot 2>/dev/null) && [ "$p" != "$0" ] && bin=$p; }
 if [ ! -x "$bin" ]; then
   if [ "$1" = hook ]; then
     d=$(pwd)

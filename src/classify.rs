@@ -6,6 +6,8 @@ use std::sync::LazyLock;
 static ANSI: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\x1b\[[0-9;]*m").unwrap());
 static EXPECTED: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?m)^Expected[^:\n]*:\s*(.*)$").unwrap());
 static RECEIVED: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?m)^Received[^:\n]*:\s*(.*)$").unwrap());
+// Playwright's own assertion header, e.g. `expect(received).toBe(expected)` or `expect(locator).toHaveText(expected) failed`
+static HEADER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^expect\((received|locator|page|apiResponse)\)\.(not\.)?\w+\(").unwrap());
 static REGEX_LIT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^/(.*)/([a-z]*)$").unwrap());
 
 pub struct Run { pub title: String, pub status: String, pub expected_status: String, pub message: String }
@@ -51,11 +53,14 @@ fn js_regex(lit: &str) -> Option<Regex> {
 
 fn first_line(s: &str) -> String { s.lines().next().unwrap_or("").to_string() }
 
-pub fn classify_run(run: &Run, expected: &str, observed: Option<&str>) -> Kind {
+/// `expected: None` means the spec only knows the symptom (`Expected: not "<observed>"`): the test must assert it is gone.
+pub fn classify_run(run: &Run, expected: Option<&str>, observed: Option<&str>) -> Kind {
     let k = |kind, why: String, received| Kind { kind, why, received };
     if run.status == "passed" { return k("pass", String::new(), None); }
     let msg = &run.message;
-    if !msg.starts_with("Error: expect(") { return k("invalid", if msg.is_empty() { run.status.clone() } else { first_line(msg) }, None); }
+    // expect(value, "message") prints the message first, then the usual expect(...) block
+    let assertion = msg.starts_with("Error: expect(") || (msg.starts_with("Error: ") && msg.lines().skip(1).any(|l| HEADER.is_match(l)));
+    if !assertion { return k("invalid", if msg.is_empty() { run.status.clone() } else { first_line(msg) }, None); }
     if msg.contains("element(s) not found") { return k("not-found", "locator matched nothing".into(), None); }
     let (Some(exp), Some(rec)) = (EXPECTED.captures(msg).map(|c| c[1].to_string()), RECEIVED.captures(msg).map(|c| c[1].to_string())) else {
         return k("invalid", first_line(msg), None);
@@ -68,11 +73,21 @@ pub fn classify_run(run: &Run, expected: &str, observed: Option<&str>) -> Kind {
             Some(re) => re.is_match(s),
             None => { let f = unquote(neg); !f.is_empty() && !neg.trim().starts_with('/') && s.contains(&f) }
         };
+        // with no known right value, only forbidding the exact symptom is safe: not.toContainText("$") would also forbid a correct "$42.00"
+        let exact = |o: &str| match js_regex(neg) {
+            Some(re) => re.find(o).is_some_and(|m| m.start() == 0 && m.end() == o.len()),
+            None => unquote(neg) == o,
+        };
         return match observed {
-            Some(o) if hits(o) && !hits(expected) => k("valid", String::new(), Some(received)),
+            Some(o) if expected.is_none() && !exact(o) => k("wrong-expectation", format!("asserts {exp}; with Expected: not \"{o}\", forbid exactly \"{o}\""), Some(received)),
+            Some(o) if hits(o) && !expected.is_some_and(|e| hits(e)) => k("valid", String::new(), Some(received)),
             _ => k("wrong-expectation", format!("asserts {exp}, which is not the reported symptom"), Some(received)),
         };
     }
+    let Some(expected) = expected else {
+        let o = observed.unwrap_or("");
+        return k("wrong-expectation", format!("asserts {exp}, but the spec only knows the symptom: assert it is gone, e.g. not.toHaveText(\"{o}\")"), Some(received));
+    };
     let matches = match js_regex(&exp) {
         Some(re) => re.is_match(expected) && !re.is_match(&received),
         None if REGEX_LIT.is_match(exp.trim()) => false,
@@ -83,7 +98,7 @@ pub fn classify_run(run: &Run, expected: &str, observed: Option<&str>) -> Kind {
 }
 
 /// verdict: RED_VALID | RED_INVALID | FLAKY | GREEN. `keep` picks the tests that count.
-pub fn classify(report: &Value, expected: &str, observed: Option<&str>, keep: impl Fn(&Run) -> bool) -> Value {
+pub fn classify(report: &Value, expected: Option<&str>, observed: Option<&str>, keep: impl Fn(&Run) -> bool) -> Value {
     let runs: Vec<(Run, Kind)> = results(report).into_iter().filter(|r| keep(r)).map(|r| { let k = classify_run(&r, expected, observed); (r, k) }).collect();
     let all = |kind: &str| !runs.is_empty() && runs.iter().all(|(_, k)| k.kind == kind);
     let (verdict, why) = if runs.is_empty() { ("RED_INVALID", "no test ran".to_string()) }

@@ -12,14 +12,14 @@ fn only(titles: &[&str]) -> Value {
     }
     p
 }
-fn verdict(titles: &[&str], expected: &str) -> Value { classify(&only(titles), expected, Some("$NaN"), |_| true) }
+fn verdict(titles: &[&str], expected: &str) -> Value { classify(&only(titles), Some(expected), Some("$NaN"), |_| true) }
 
 #[test]
 fn classifier_benchmark() {
     let (mut ok, mut n) = (0, 0);
     for r in results(&probe()) {
         let parts: Vec<&str> = r.title.split(" | ").collect();
-        let got = if classify_run(&r, parts[1], Some("$NaN")).kind == "valid" { "valid" } else { "invalid" };
+        let got = if classify_run(&r, Some(parts[1]), Some("$NaN")).kind == "valid" { "valid" } else { "invalid" };
         n += 1;
         ok += (got == parts[0]) as i32;
         println!("{} {:<7} → {:<7} {}", if got == parts[0] { "✓" } else { "✗" }, parts[0], got, parts[2]);
@@ -40,5 +40,17 @@ fn verdicts() {
     assert_eq!(other["verdict"], "RED_INVALID");
     assert!(other["why"].as_str().unwrap().contains("spec expects"));
     assert_eq!(verdict(&["valid | $42.00 | toHaveText string", "invalid | $42.00 | asserts the buggy value (passes)"], "$42.00")["verdict"], "FLAKY");
-    assert_eq!(classify(&json!({"suites": []}), "$42.00", None, |_| true)["verdict"], "RED_INVALID");
+    assert_eq!(classify(&json!({"suites": []}), Some("$42.00"), None, |_| true)["verdict"], "RED_INVALID");
+}
+
+#[test]
+fn symptom_only_spec() {
+    // Expected: not "$NaN": only asserting the symptom is gone counts; a guessed positive value does not
+    let v = |titles: &[&str]| classify(&only(titles), None, Some("$NaN"), |_| true);
+    assert_eq!(v(&["valid | $42.00 | not.toHaveText the observed value"])["verdict"], "RED_VALID");
+    assert_eq!(v(&["valid | $42.00 | not.toContainText the observed symptom"])["verdict"], "RED_INVALID"); // "NaN" is part of the symptom, not all of it
+    let guessed = v(&["valid | $42.00 | toHaveText string"]);
+    assert_eq!(guessed["verdict"], "RED_INVALID");
+    assert!(guessed["why"].as_str().unwrap().contains("only knows the symptom"));
+    assert_eq!(v(&["invalid | $42.00 | not.toContainText something absent from the bug"])["verdict"], "RED_INVALID");
 }

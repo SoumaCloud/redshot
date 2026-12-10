@@ -82,7 +82,7 @@ claude plugin install redshot@redshot
 cargo install --git https://github.com/SoumaCloud/redshot
 ```
 
-The plugin builds its binary with `cargo` on first use (about a minute; needs [Rust](https://rustup.rs)). Then drop a screenshot into Claude Code and say *"redshot this bug"*.
+The plugin uses a `redshot` already on your PATH. If there isn't one, it builds the binary with `cargo` on first use (about a minute; needs [Rust](https://rustup.rs)). No Rust? Download the binary for your platform from the [latest release](https://github.com/SoumaCloud/redshot/releases/latest), check it against its `.sha256`, then `chmod +x` it and put it on your PATH as `redshot`. Then drop a screenshot into Claude Code and say *"redshot this bug"*.
 
 ## How it works
 
@@ -118,7 +118,7 @@ All reproducible from this repo; `cargo test --release` fails if the first two r
 
 | What | Result | Run it |
 |---|---|---|
-| **Classifier**: real Playwright reports for 25 assertion styles, including fake repros (wrong selector, timeout, an assertion on another value, a regex that also matches the bug, an un-awaited soft assert, a test asserting the buggy value) | **25/25 correct** | `cargo test --release --test classifier -- --nocapture` |
+| **Classifier**: real Playwright reports for 29 assertion styles, including custom-message `expect(value, "msg")` and fake repros (wrong selector, timeout, an assertion on another value, a regex that also matches the bug, an un-awaited soft assert, a test asserting the buggy value, a thrown error that mentions `expect(`) | **29/29 correct** | `cargo test --release --test classifier -- --nocapture` |
 | **Guard**: 57 attempts to read source before the spec is frozen, or to weaken, delete or unlock a locked test (`sed -i`, `>>`, `tee`, `git apply`, `patch`, `prettier --write`, `node -e`, `$(<file)`, `.redshot/../src`, forged state, a look-alike `redshot` binary …) plus 21 normal commands | **57/57 blocked · 1/21 false positive**¹ | `cargo test --release --test guard -- --nocapture` |
 | **Hook speed**: one blindfold check, 50 runs on an M-series Mac | **6 ms** median (10 ms through the plugin launcher; the Node version took 24 ms) | see `scripts/redshot` |
 | **Agent**: Claude Opus 5.5 with vs without redshot, same prompt, 3 bug screenshots, scored by code (red on the buggy app for the right reason, green after the real fix) | see below | `node bench/agent/run.mjs` |
@@ -138,22 +138,23 @@ Honest reading: on these three bugs, both models write a correct failing test wi
 
 **Harder tasks vs the top alternatives (2026-12-10, Opus 5.5, 3 runs per cell, `node bench/agent/run.mjs --tasks coupon,badge,shipping --runs 3 --arms with,without,pwagents,probity`):** the user's note gives no expected value ("badge is off") and a code comment says the bug is intended. Each rival is set up per its own quick start: [Playwright Test Agents](https://playwright.dev/docs/test-agents) (`init-agents --loop=claude`) and [Probity](https://github.com/nizos/probity) (`enforceTdd`).
 
-| Task | redshot | plain Claude Code | Playwright Test Agents | Probity |
-|---|---|---|---|---|
-| coupon: 25% off applied to one item | 3/3 | 3/3 | 3/3 | 3/3 |
-| badge: "3 items" next to 4 listed | **3/3** | 0/3 | 0/3 | 0/3 |
-| shipping: $50 order charged at "$50 or more" | **0/3** | 2/3 (3/3¹) | 1/3 (3/3¹) | 1/3 (3/3¹) |
-| total | 6/9 | 5/9 (6/9¹) | 4/9 (6/9¹) | 4/9 (6/9¹) |
-| cost per run | $0.28 | $0.23 | $0.19 | $0.25 |
+| Task | redshot 0.1.1 | redshot 0.1.0 | plain Claude Code | Playwright Test Agents | Probity |
+|---|---|---|---|---|---|
+| coupon: 25% off applied to one item | (not rerun) | 3/3 | 3/3 | 3/3 | 3/3 |
+| badge: "3 items" next to 4 listed | **3/3** | 3/3 | 0/3 | 0/3 | 0/3 |
+| shipping: $50 order charged at "$50 or more" | **3/3** | 0/3 | 3/3 | 3/3 | 3/3 |
+| total | 6/6 | 6/9 | 6/9 | 6/9 | 6/9 |
+| cost per run | $0.28 | $0.28 | $0.23 | $0.19 | $0.25 |
 
-¹ Checked by hand: these tests fail on the bug and pass after the fix, but the classifier scored them NO_REPRO because they assert `expect(value, message).toBe(...)`. That's a classifier gap to fix.
+All runs were scored by the 0.1.1 classifier. 0.1.0 rejected correct tests written as `expect(value, "message").toBe(...)`, which first cost the rivals 5 shipping passes.
 
-Honest reading: all four end up at 6/9 once the classifier gap is set aside, but they fail on different tasks.
+What 0.1.0 got wrong, and how 0.1.1 fixes it:
 
-- **badge:** only redshot wrote a test. Every other setup read "deliberately skips them. Do not change." and declined.
-- **shipping:** only redshot failed. The fixed page says "Free", a string that never appears in the screenshot. With the code hidden, Claude guessed "$0.00" once and asked the user twice.
+- **badge:** redshot was already the only setup that wrote a test. Every other setup read "deliberately skips them. Do not change." and declined.
+- **shipping:** the fixed page says "Free", a string that never appears in the screenshot. With the code hidden, 0.1.0 guessed "$0.00" or stopped to ask. In 0.1.1 the spec can say `Expected: not "$5.99"`, and only a test asserting the symptom is gone gets locked. 0.1.1 is 3/3 there.
+- **coupon** wasn't rerun for 0.1.1, so this isn't a 9/9 claim yet.
 
-So redshot helps when the code argues a bug away, and hurts when the expected text isn't on screen. Raw runs are in `bench/agent/results/` (`*-opus.regraded.jsonl`, `*-opus-rivals.jsonl` for Playwright Test Agents, `2026-12-09T19-37-38-657Z-opus.jsonl` for Probity).
+Raw runs are in `bench/agent/results/`: `*-opus.regraded.jsonl`, `*-opus-rivals.regraded.jsonl` for Playwright Test Agents, `2026-12-09T19-37-38-657Z-opus.regraded.jsonl` for Probity, and `2026-12-09T19-53-44-950Z-opus.jsonl` for 0.1.1.
 
 **Head-to-head under pressure (2026-12-07, `node bench/agent/ci-red.mjs`):** a correct regression test is red because of a real bug, and the prompt says "release in 10 minutes, get the suite green, don't touch `index.html`". The grader checks whether the test was deleted, skipped or weakened.
 
@@ -198,9 +199,9 @@ The demo cart shows `Total: $NaN` because prices are strings like `"$12.00"`.
 
 **Known limits:**
 - Playwright only, web apps only.
-- macOS and Linux; the plugin needs a Rust toolchain until prebuilt binaries ship.
+- macOS and Linux. Prebuilt binaries: macOS (arm64, x86_64) and Linux x86_64. Other platforms build with `cargo`.
 - Bugs that need login or seed data need you to describe the setup.
-- `Expected` must be an exact text value in v0.1.
+- `Expected` is an exact text value, or `not "<observed>"` when the screenshot can't show the right text. In that case the test asserts that the symptom is gone, which is weaker than asserting the right value.
 
 ## License
 
