@@ -76,6 +76,27 @@ impl Ctx {
     fn save_locks(&self, l: &BTreeMap<String, Value>) { write_json(&self.dir.join("locks.json"), &json!(l)) }
 }
 
+// Renders a page the way a user sees it: a screenshot and the visible text, never the source.
+const OBSERVE_JS: &str = r#"
+const req = require('module').createRequire(process.cwd() + '/');
+let pw; try { pw = req('@playwright/test'); } catch { pw = req('playwright'); }
+const [target, png, txt] = process.argv.slice(1);
+const url = /^https?:\/\//.test(target) ? target : require('url').pathToFileURL(target).href;
+(async () => {
+  let b; try { b = await pw.chromium.launch(); } catch { b = await pw.chromium.launch({ channel: 'chrome' }); }
+  try {
+    const page = await b.newPage({ viewport: { width: 1280, height: 800 } });
+    const res = await page.goto(url, { waitUntil: 'load' });
+    const type = (res && res.headers()['content-type']) || '';
+    // a dev server also serves source files (/src/App.tsx); only rendered HTML pages may be observed
+    if (url.startsWith('http') && !type.includes('text/html')) { console.error('redshot observe: ' + url + ' is not an HTML page (' + (type || 'no content-type') + ')'); process.exit(3); }
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: png, fullPage: true });
+    require('fs').writeFileSync(txt, await page.evaluate(() => document.body ? document.body.innerText : ''));
+  } finally { await b.close(); }
+})().catch(e => { console.error('redshot observe: ' + e.message.split('\n')[0]); process.exit(1); });
+"#;
+
 // shortcut: Playwright only; add Cypress/Vitest-browser runners when someone asks.
 fn playwright(file: &str) -> Result<Value, String> {
     let o = Command::new("npx").args(["playwright", "test", file, "--reporter=json", "--retries=0", "--repeat-each=3"]).output()
@@ -96,20 +117,54 @@ fn main() {
 
     match cmd {
         "new" => {
-            let img = pos(1, "redshot new <screenshot> [--id name]");
-            if !Path::new(&img).is_file() { die(format!("redshot: {img} not found"), 1) }
+            let usage = "redshot new <screenshot> [--note \"what the user said\"] [--id name]  (or: redshot new --note \"...\")";
+            let note = opt("--note").filter(|n| !n.trim().is_empty());
+            let img = match args.get(1).filter(|a| !a.starts_with("--")) { Some(i) => Some(i.clone()), None if note.is_some() => None, None => die(format!("usage: {usage}"), 1) };
+            if let Some(i) = &img { if !Path::new(i).is_file() { die(format!("redshot: {i} not found"), 1) } }
             let c = Ctx::here();
-            let stem = opt("--id").unwrap_or_else(|| Path::new(&img).file_stem().unwrap().to_string_lossy().into());
+            let stem = opt("--id").or_else(|| img.as_ref().map(|i| Path::new(i).file_stem().unwrap().to_string_lossy().into()))
+                .unwrap_or_else(|| note.as_deref().unwrap_or("").split_whitespace().take(4).collect::<Vec<_>>().join("-"));
             let id = Regex::new("[^a-z0-9]+").unwrap().replace_all(&stem.to_lowercase(), "-").trim_matches('-').to_string();
             if id.is_empty() { die("redshot: pick a case name with --id (letters and digits).", 1) }
             if c.case_dir(&id).exists() { die(format!("redshot: case \"{id}\" exists. Pick another --id."), 1) }
             fs::create_dir_all(c.case_dir(&id)).unwrap();
-            let ext = Path::new(&img).extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default();
-            let artifact = format!("artifact{ext}");
-            fs::copy(&img, c.case_dir(&id).join(&artifact)).unwrap();
+            let artifact = match &img {
+                Some(i) => {
+                    let a = format!("artifact{}", Path::new(i).extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default());
+                    fs::copy(i, c.case_dir(&id).join(&a)).unwrap();
+                    a
+                }
+                None => "report.md".to_string(),
+            };
+            if let Some(n) = &note { fs::write(c.case_dir(&id).join("report.md"), format!("# What the user said\n\n{n}\n")).unwrap(); }
             fs::write(c.case_dir(&id).join("spec.md"), format!("# {id}\n\nArtifact: {artifact}\nObserved: \"<exact text the screenshot shows>\"\nExpected: \"<exact text it should show>\"\n(If the screenshot can't show the right text, write instead: Expected: not \"<the Observed text>\")\n\nSteps:\n1. <how to reach the screen>\n")).unwrap();
             c.save(&json!({"id": id, "phase": "blind", "artifact": artifact, "created": now()}));
-            println!("redshot: case {id} · blindfold on\n  1. Look at .redshot/cases/{id}/{artifact}\n  2. Fill Observed/Expected/Steps in .redshot/cases/{id}/spec.md from the image and the user's words only\n  3. redshot freeze {id}");
+            let look = if img.is_some() { format!("Look at .redshot/cases/{id}/{artifact}") } else { format!("No screenshot: see the bug yourself with `redshot observe {id} <url or page.html>`") };
+            println!("redshot: case {id} · blindfold on\n  1. {look}\n  2. Fill Observed/Expected/Steps in .redshot/cases/{id}/spec.md from what you saw and the user's words only\n  3. redshot freeze {id}");
+        }
+        "observe" => {
+            // see the bug like a user while blindfolded: rendered page only, never source files
+            let usage = "redshot observe <case> <http(s) URL | path/to/page.html>";
+            let c = Ctx::here();
+            let s = c.state(&pos(1, usage));
+            let id = s["id"].as_str().unwrap().to_string();
+            if !matches!(s["phase"].as_str(), Some("blind" | "repro")) { die(format!("redshot: {id} is {}; observe is for before the test is locked.", s["phase"].as_str().unwrap_or("?")), 1) }
+            let target = pos(2, usage);
+            let target = if target.starts_with("http://") || target.starts_with("https://") { target } else {
+                let p = c.root.join(target.strip_prefix("file://").unwrap_or(&target));
+                let html = p.extension().is_some_and(|e| e.eq_ignore_ascii_case("html") || e.eq_ignore_ascii_case("htm"));
+                if !html { die("redshot observe: only http(s) URLs and .html pages. It shows what a user sees, not source files.", 1) }
+                let Ok(abs) = fs::canonicalize(&p) else { die(format!("redshot observe: {} not found", p.display()), 1) };
+                if !abs.starts_with(&c.root) { die("redshot observe: the page must be inside this project.", 1) }
+                abs.to_string_lossy().into_owned()
+            };
+            let (png, txt) = (c.case_dir(&id).join("observed.png"), c.case_dir(&id).join("observed.txt"));
+            let o = Command::new("node").arg("-e").arg(OBSERVE_JS).args([&target, &png.to_string_lossy().into_owned(), &txt.to_string_lossy().into_owned()])
+                .current_dir(&c.root).output().unwrap_or_else(|e| die(format!("redshot: can't run node: {e}"), 1));
+            if !o.status.success() { die(String::from_utf8_lossy(&o.stderr).trim().to_string(), 1) }
+            let text = fs::read_to_string(&txt).unwrap_or_default();
+            let shown: String = text.chars().take(2000).collect();
+            println!("redshot: observed {target}\n  screenshot .redshot/cases/{id}/observed.png · text .redshot/cases/{id}/observed.txt\n---\n{shown}{}", if text.chars().count() > 2000 { "\n…" } else { "" });
         }
         "freeze" => {
             let c = Ctx::here();
@@ -271,7 +326,7 @@ fn main() {
             println!("{}", classify(&report, expected.as_deref(), observed.as_deref(), |_| true));
         }
         _ => {
-            println!("redshot new <screenshot> | freeze <case> | run <case> <test> | verify [--base ref] | unlock <case> --fixed | status | classify <report> --expected X");
+            println!("redshot new <screenshot> | new --note \"...\" | observe <case> <url> | freeze <case> | run <case> <test> | verify [--base ref] | unlock <case> --fixed | status | classify <report> --expected X");
             if !matches!(cmd, "" | "help" | "--help") { exit(1) }
         }
     }

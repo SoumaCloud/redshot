@@ -1,4 +1,4 @@
 { "note": "the total looks wrong after I used my coupon",
   "expected": "$60.00", "observed": "$70.00", "selector": "#total",
-  "also": [["-$20.00", "-$10.00"]],
+  "also": [["-$20.00", "-$10.00"], ["20", "10"]],
   "fix": ["items[0] * pct / 100", "subtotal * pct / 100"] }

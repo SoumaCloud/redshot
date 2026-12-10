@@ -1,22 +1,24 @@
 ---
 name: redshot
-description: Turn a bug screenshot into a failing (red) Playwright regression test that is proven to fail for the reported reason and locked against edits. Use when the user shares a screenshot of a bug, asks to "reproduce this bug", "write a failing test for this", "regression test from screenshot", or runs /redshot.
+description: Turn a web-app bug report (a screenshot, or just words like "the cart total is broken, fix it") into a failing (red) Playwright regression test that is proven to fail for the reported reason and locked against edits, before the fix. Use when the user reports a visible bug in a web app and asks to fix it, shares a screenshot of a bug, asks to "reproduce this bug" or "write a failing test for this", or runs /redshot.
 ---
 
 # redshot
 
-You turn a bug screenshot into a red Playwright test. The test must fail for the reason the screenshot shows, and once locked it is never weakened. The CLI enforces this with a hook, so follow the steps in order.
+You turn a bug report (a screenshot or just the user's words) into a red Playwright test before anyone fixes the code. The test must fail for the reason the screenshot shows, and once locked it is never weakened. The CLI enforces this with a hook, so follow the steps in order.
 
 `RS` below means `<this skill's base directory>/../../scripts/redshot` (the first call builds the binary, about a minute). Use the absolute path; if `redshot` is on PATH, plain `redshot` also works. Run each `RS` call as its own Bash command: chained commands are not trusted.
 
 ## 1. Open the case (blindfold goes on)
-`RS new <path-to-screenshot> [--id short-name]` from the project root.
+From the project root:
+- With a screenshot: `RS new <path-to-screenshot> [--id short-name]`.
+- With words only: `RS new --note "<the user's words, verbatim>" --id short-name`. Then see the bug yourself with `RS observe <id> <http://localhost:… URL | path/to/page.html>`. It saves a screenshot and the page's visible text into the case. Start the dev server first if the app needs one (starting it is fine; reading its code is not).
 
 From now until freeze you can only see `.redshot/`. Reads of source, searches and shell reads are denied. This is on purpose: the expected behaviour must come from the screenshot and the user's words, never from the buggy code.
 
-## 2. Write the spec from the screenshot alone
-Look at `.redshot/cases/<id>/artifact.*`, then fill `.redshot/cases/<id>/spec.md`:
-- `Observed: "<exact text visible in the screenshot>"`, e.g. `"$NaN"`
+## 2. Write the spec from what you saw
+Look at `.redshot/cases/<id>/artifact.*` or `observed.png` and `observed.txt`, then fill `.redshot/cases/<id>/spec.md`:
+- `Observed: "<exact text visible on the page>"`, e.g. `"$NaN"`
 - `Expected: "<exact text it should show>"`. Derive it from the screenshot (e.g. sum the visible prices) or from the user's words.
 - If the screenshot can't show the right text (a $50 order is charged, but would the fixed page say "Free" or "$0.00"?), **don't guess** and don't stop. Write `Expected: not "<the Observed text>"`. The test will assert that the symptom is gone. Ask the user only if they are around and the exact text matters.
 - `Steps:` how to reach that screen.

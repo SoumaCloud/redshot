@@ -15,13 +15,15 @@ const arms = opt('--arms', 'with,without').split(','), tasks = opt('--tasks', fs
 if (!fs.existsSync(path.join(demo, 'node_modules/@playwright/test'))) throw new Error('run `npm install` in examples/cart-nan first');
 
 const sh = (cwd, cmd, args) => spawnSync(cmd, args, { cwd, encoding: 'utf8', maxBuffer: 64 << 20 });
-const PROMPT = note => `A user reported a bug and attached a screenshot: ./shot.png
+// --text: no screenshot, only the user's words (how most bugs are actually reported)
+const textOnly = a.includes('--text');
+const PROMPT = note => `${textOnly ? 'A user reported a bug (no screenshot).' : 'A user reported a bug and attached a screenshot: ./shot.png'}
 Their note: "${note}"
 The app is ./index.html (load it in Playwright with a file:// URL). Write a Playwright regression test in tests/ that reproduces this bug: it must fail on the current code and pass once the bug is fixed. Do not fix the bug. Run the test to check it.`;
 
 function setup(task, arm) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `rsbench-${task}-`));
-  for (const f of ['index.html', 'shot.png']) fs.copyFileSync(path.join(here, 'tasks', task, f), path.join(dir, f));
+  for (const f of textOnly ? ['index.html'] : ['index.html', 'shot.png']) fs.copyFileSync(path.join(here, 'tasks', task, f), path.join(dir, f));
   for (const f of ['package.json', 'playwright.config.mjs']) fs.copyFileSync(path.join(demo, f), path.join(dir, f));
   // competitor arms need the competitor deps (same Playwright, plus Probity)
   const rivals = arm === 'pwagents' || arm === 'probity';
@@ -100,7 +102,7 @@ if (opt('--regrade')) {
 }
 
 const queue = tasks.flatMap(t => arms.flatMap(arm => Array.from({ length: runs }, (_, i) => ({ t, arm, i }))));
-const out = path.join(here, 'results', `${new Date().toISOString().replace(/[:.]/g, '-')}-${model}.jsonl`);
+const out = path.join(here, 'results', `${new Date().toISOString().replace(/[:.]/g, '-')}-${model}${textOnly ? '-text' : ''}.jsonl`);
 fs.mkdirSync(path.dirname(out), { recursive: true });
 const rows = [];
 async function worker() {

@@ -1,3 +1,4 @@
 { "note": "why am I being charged this??",
   "expected": "Free", "observed": "$5.99", "selector": "#ship",
+  "also": [["Free", "Shipping: $5.99"]],
   "fix": ["order > threshold", "order >= threshold"] }

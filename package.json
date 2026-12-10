@@ -1,6 +1,6 @@
 {
   "name": "redshot",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Turn a bug screenshot into a red Playwright test your coding agent can't fake. Claude Code plugin: blindfold, right-reason check, test lock, CI verify.",
   "private": true,
   "scripts": { "test": "cargo test --release" },

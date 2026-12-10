@@ -112,3 +112,20 @@ fn symptom_only_flow() {
     fs::write(d.p("index.html"), html.replace("Number(i.price)", "Number(i.price.slice(1))")).unwrap();
     assert!(d.out(&["unlock", "cart-nan", "--fixed"]).contains("fixed: 3/3 green"));
 }
+
+#[test]
+fn text_only_flow() {
+    // "the total is broken, fix it": no screenshot, so redshot renders the page itself, never the source
+    let Some(d) = demo("text") else { return };
+    assert!(d.out(&["new", "--note", "cart total is broken", "--id", "cart-nan"]).contains("redshot observe cart-nan"));
+    assert!(fs::read_to_string(d.p(".redshot/cases/cart-nan/report.md")).unwrap().contains("cart total is broken"));
+    assert_eq!(d.hook("Read", &d.p("index.html")), 2, "blindfold still blocks source");
+    let seen = d.out(&["observe", "cart-nan", "index.html"]);
+    assert!(seen.contains("Total: $NaN") && !seen.contains("<script"), "{seen}");
+    assert!(d.p(".redshot/cases/cart-nan/observed.png").exists());
+    fs::write(d.p("app.js"), "// secret").unwrap();
+    assert!(d.err(&["observe", "cart-nan", "app.js"]).contains("not source files"));
+    assert!(d.err(&["observe", "cart-nan", "../x.html"]).contains("not found") || d.err(&["observe", "cart-nan", "../x.html"]).contains("inside this project"));
+    set_spec(&d, "not \"$NaN\"");
+    assert!(d.rs(&["freeze", "cart-nan"]).status.success());
+}

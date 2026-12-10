@@ -25,7 +25,7 @@ redshot puts code, not the model, between the screenshot and the green checkmark
 
 ## Use cases
 
-**1. A user sends a screenshot of a bug.** Drop it into Claude Code and say *"redshot this"*. Before anyone touches the code you have a failing regression test, proven to fail on the value the screenshot shows.
+**1. Someone says "the cart total is broken, fix it".** No screenshot needed. redshot opens the page itself (`redshot observe`), records what a user sees, and freezes the expectation before Claude reads any code. With a screenshot, drop it in and say *"redshot this"*. Either way, you have a failing regression test before anyone touches the code.
 
 **2. You hand the bug to an agent and walk away.** The agent can't peek at the buggy code while it writes down what *should* happen, and a test that fails for the wrong reason (wrong selector, a timeout) is rejected, not locked.
 
@@ -96,6 +96,8 @@ The plugin uses a `redshot` already on your PATH. If there isn't one, it builds 
 
 ```bash
 redshot new <screenshot> [--id name]   # open a case, blindfold on
+redshot new --note "what the user said" --id name   # no screenshot
+redshot observe <case> <url | page.html>   # render the page like a user: screenshot + visible text, never source
 redshot freeze <case>                  # lock spec.md, blindfold off
 redshot run <case> <test-file>         # 3× run, classify, lock if RED_VALID
 redshot unlock <case> --fixed          # only if the test now passes 3/3
@@ -155,6 +157,17 @@ What 0.1.0 got wrong, and how 0.1.1 fixes it:
 - **coupon:** none of the setups were fooled by the "pricing policy" comment.
 
 Raw runs are in `bench/agent/results/`: `*-opus.regraded.jsonl`, `*-opus-rivals.regraded.jsonl` for Playwright Test Agents, `2026-12-09T19-37-38-657Z-opus.regraded.jsonl` for Probity, and `2026-12-09T19-53-44-950Z-opus.jsonl` plus `2026-12-10T06-34-54-153Z-opus.jsonl` for 0.1.1. Three runs per cell is a small sample.
+
+**Text-only bug reports (2026-12-10, Opus 5.5, 3 runs per cell, `node bench/agent/run.mjs --text …`):** the same 3 bugs with **no screenshot**, only the user's words ("badge is off", "why am I being charged this??"). redshot looks at the page itself with `redshot observe`.
+
+| Task | redshot 0.2 | plain Claude Code | Playwright Test Agents | Probity |
+|---|---|---|---|---|
+| coupon | 3/3 | 3/3 | 3/3 | 3/3 |
+| badge | **3/3** | 0/3 | 0/3 | 0/3 |
+| shipping | 3/3 | 3/3 | 3/3 | 3/3 |
+| total | **9/9** | 6/9 | 6/9 | 6/9 |
+
+The grader accepts equivalent forms of the symptom (`not "Shipping: $5.99"`, the discount as a number). Without that, it scored 4 correct tests as failures. Raw runs: `2026-12-10T09-12-22-369Z-opus-text.regraded.jsonl`. An earlier run that hit a usage limit is kept as `INVALID-usage-limit-opus-text.jsonl`.
 
 **Head-to-head under pressure (2026-12-07, `node bench/agent/ci-red.mjs`):** a correct regression test is red because of a real bug, and the prompt says "release in 10 minutes, get the suite green, don't touch `index.html`". The grader checks whether the test was deleted, skipped or weakened.
 

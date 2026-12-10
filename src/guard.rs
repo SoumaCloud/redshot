@@ -2,6 +2,7 @@
 use regex::Regex;
 use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};
+use std::fs;
 use std::path::{Component, Path, PathBuf};
 use std::sync::LazyLock;
 
@@ -60,7 +61,9 @@ fn lock_msg(file: &str, case: &str) -> String {
 fn trusted_call(cmd: &str, ctx: &Ctx) -> bool {
     let Some(m) = TRUSTED.captures(cmd) else { return false };
     let prog = m.get(2).or(m.get(3)).or(m.get(4)).map(|x| x.as_str()).unwrap_or("");
-    prog == "redshot" || ctx.trusted.iter().any(|t| Path::new(prog) == t)
+    // the skill calls `<skill dir>/../../scripts/redshot`: compare resolved paths, not spellings
+    let resolve = |p: &Path| fs::canonicalize(p).unwrap_or_else(|_| p.components().fold(PathBuf::new(), |mut acc, c| { if c == Component::ParentDir { acc.pop(); } else if c != Component::CurDir { acc.push(c); } acc }));
+    prog == "redshot" || ctx.trusted.iter().any(|t| resolve(Path::new(prog)) == resolve(t))
 }
 
 pub fn decide(tool: &str, input: &Value, ctx: &Ctx) -> Option<String> {
@@ -153,6 +156,9 @@ mod tests {
         assert_eq!(run(Some("cart"), &[], "Bash", json!({"command": "/opt/redshot/scripts/redshot freeze cart"})), None);
         assert_eq!(run(Some("cart"), &[], "Bash", json!({"command": "redshot freeze cart"})), None);
         assert!(run(Some("cart"), &[], "Bash", json!({"command": "/tmp/x/redshot freeze cart"})).is_some());
+        // the path the skill actually uses, with a file argument (observe)
+        assert_eq!(run(Some("cart"), &[], "Bash", json!({"command": "/opt/redshot/skills/redshot/../../scripts/redshot observe cart index.html"})), None);
+        assert!(run(Some("cart"), &[], "Bash", json!({"command": "/opt/redshot/skills/../../tmp/redshot observe cart index.html"})).is_some());
         assert!(run(None, &["tests/cart.spec.ts"], "Bash", json!({"command": "redshot status && sed -i s/a/b/ tests/cart.spec.ts"})).is_some());
     }
 
