@@ -62,7 +62,12 @@ pub fn classify_run(run: &Run, expected: Option<&str>, observed: Option<&str>) -
     let assertion = msg.starts_with("Error: expect(") || (msg.starts_with("Error: ") && msg.lines().skip(1).any(|l| HEADER.is_match(l)));
     if !assertion { return k("invalid", if msg.is_empty() { run.status.clone() } else { first_line(msg) }, None); }
     if msg.contains("element(s) not found") { return k("not-found", "locator matched nothing".into(), None); }
-    let (Some(exp), Some(rec)) = (EXPECTED.captures(msg).map(|c| c[1].to_string()), RECEIVED.captures(msg).map(|c| c[1].to_string())) else {
+    let exp = EXPECTED.captures(msg).map(|c| c[1].to_string());
+    // a failing not.toBe(x) / not.toEqual(x) prints no Received line: the received value is x itself (e.g. an API status)
+    let equal_neg = msg.contains(").not.toBe(") || msg.contains(").not.toEqual(") || msg.contains(").not.toStrictEqual(");
+    let rec = RECEIVED.captures(msg).map(|c| c[1].to_string())
+        .or_else(|| exp.as_deref().and_then(|e| e.trim().strip_prefix("not ")).filter(|_| equal_neg).map(String::from));
+    let (Some(exp), Some(rec)) = (exp, rec) else {
         return k("invalid", first_line(msg), None);
     };
     let received = unquote(&rec);

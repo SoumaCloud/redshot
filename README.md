@@ -1,8 +1,8 @@
 # redshot
 
-**Turn a bug screenshot into a red test your agent isn't allowed to fake.**
+**Turn a bug report into a red test your agent isn't allowed to fake.**
 
-redshot is a Claude Code plugin that reproduces a bug from a screenshot as a failing Playwright regression test. Claude can't read your source until the expected behaviour is frozen in `spec.md`. The test must fail 3 times on that expected value. It is then committed with `test.fail()` and locked by a hook ("fix the code, not the test"), and `redshot verify` enforces the lock in CI. One small Rust binary: the hook adds about 6 ms to each tool call.
+redshot is a Claude Code plugin that reproduces a reported bug as a failing regression test. The report can be a screenshot or just words; the bug can be on a web page, in an HTTP API, or in a background job. Tests run under Playwright, or pytest for Python projects. Claude can't read your source until the expected behaviour is frozen in `spec.md`. The test must fail 3 times on that expected value. It is then committed with `test.fail()` and locked by a hook ("fix the code, not the test"), and `redshot verify` enforces the lock in CI. One small Rust binary: the hook adds about 2–6 ms to each tool call.
 
 <!-- GIF goes here: record with `vhs demo.tape` -->
 
@@ -21,7 +21,7 @@ When an AI agent writes the regression test, two things go wrong:
 - **The test inherits the bug.** The agent reads the buggy code and asserts what the code does, not what it should do. Engineers report AI tests that "asserted that the defective behavior was correct" ([HN](https://news.ycombinator.com/item?id=50064118)).
 - **The agent edits tests to pass.** "Writes tests with wrong expectations, then edits the tests to pass" ([anthropics/claude-code#107802](https://github.com/anthropics/claude-code/issues/107802)). Playwright's own healer agent ends with "either a passing test or a skipped test" ([docs](https://playwright.dev/docs/test-agents)).
 
-redshot puts code, not the model, between the screenshot and the green checkmark.
+redshot puts code, not the model, between the bug report and the green checkmark.
 
 ## Use cases
 
@@ -97,7 +97,13 @@ The plugin uses a `redshot` already on your PATH. If there isn't one, it builds 
 ```bash
 redshot new <screenshot> [--id name]   # open a case, blindfold on
 redshot new --note "what the user said" --id name   # no screenshot
-redshot observe <case> <url | page.html>   # render the page like a user: screenshot + visible text, never source
+redshot observe <case> <url | page.html>   # render the page like a user: screenshot + visible text + possible symptoms, never source
+                                       # runs .redshot/cases/<case>/steps.txt first if present (login, clicks; secrets as env:NAME)
+redshot observe <case> '<api url>' [--method POST] [--data '<json>'] [--header 'Name: value']   # an API: status + body
+redshot observe <case> --cmd 'npm run nightly' [--timeout 120]   # a cron job or script: exit code + output
+                                       # any observe: --setup 'npm run db:seed' runs first (seed data)
+redshot login '<sign-in url>'          # you sign in once in a real browser (CAPTCHA, SSO, 2FA); saved to .redshot/auth.json, git-ignored
+redshot login '<sign-in url>' --steps .redshot/login.txt   # CI: sign in without a window, secrets from env:NAME
 redshot freeze <case>                  # lock spec.md, blindfold off
 redshot run <case> <test-file>         # 3× run, classify, lock if RED_VALID
 redshot unlock <case> --fixed          # only if the test now passes 3/3
@@ -110,6 +116,9 @@ redshot status
 ```yaml
 - run: cargo install --git https://github.com/SoumaCloud/redshot --locked
 - run: redshot verify --base origin/main   # also fails if a lock that existed on main is gone
+# only if your redshot tests need a login:
+- run: redshot login "$APP_URL/login" --steps .redshot/login.txt
+  env: { APP_PASSWORD: "${{ secrets.APP_PASSWORD }}" }
 ```
 
 The hook is a guardrail for the agent. `verify` is the backstop: the Bash checks are heuristics a determined agent could get around, but a changed hash can't hide.
@@ -191,10 +200,13 @@ cd examples/cart-nan && npm install
 
 The demo cart shows `Total: $NaN` because prices are strings like `"$12.00"`.
 
-## Status (v0.1)
+## Status (v0.3)
 
 **Shipped:**
-- image input
+- image input, text-only reports, vague reports (symptom list)
+- pages behind a login or clicks (`steps.txt`, OAuth pop-ups, 2FA codes), `redshot login` for CAPTCHA and SSO, `login --steps` for CI
+- HTTP APIs, background jobs and scripts (`--cmd`), seed data (`--setup`)
+- pytest runner for Python projects
 - blindfold
 - frozen spec
 - right-reason classifier
@@ -211,10 +223,25 @@ The demo cart shows `Total: $NaN` because prices are strings like `"$12.00"`.
 - Codex adapter
 
 **Known limits:**
-- Playwright only, web apps only.
+- Playwright and pytest. Web apps, HTTP APIs and jobs.
 - macOS and Linux. Prebuilt binaries: macOS (arm64, x86_64) and Linux x86_64. Other platforms build with `cargo`.
-- Bugs that need login or seed data need you to describe the setup.
+- Login and clicks: `steps.txt` covers forms, buttons, links, OAuth pop-ups and 2FA codes from an authenticator secret (`totp:env:NAME`). redshot never solves a CAPTCHA: for those, and SSO you can't script, you sign in once with `redshot login`. In CI, `redshot login --steps` signs in from `env:` secrets; a CAPTCHA there needs a test key or a staging bypass.
+- Backend: HTTP APIs (JSON, or any error body) and jobs or scripts (`--cmd`). `--cmd` accepts only the project's own entry points (package.json scripts, Makefile targets, project files and modules, `cargo run`, `go run`) and runs them without a shell. A project script that prints source code itself would still show it.
+- Test runners: Playwright, and pytest for `.py` tests (plain `assert` with `==`, `!=`, `in`). Python projects need no Node.
+- Seed data: `--setup '<command>'` before observe; the test must do the same setup itself.
+- Vague reports: `observe` lists NaN/undefined/error text, console errors and failed requests. When none of these appear and nobody can say what was expected, redshot stops instead of guessing.
 - `Expected` is an exact text value, or `not "<observed>"` when the screenshot can't show the right text. In that case the test asserts that the symptom is gone, which is weaker than asserting the right value.
+
+## What redshot runs, sends and stores
+
+- **No telemetry.** redshot sends nothing to the plugin author or any other service.
+- **First run:** if no `redshot` binary is on your PATH, `scripts/redshot` builds one with `cargo build`, which downloads the Rust crates in `Cargo.lock` from crates.io. Or you download a release binary from this repository's GitHub releases yourself.
+- **Every tool call:** a `PreToolUse` hook runs the local binary. It reads `.redshot/` in your project and allows or denies the call. It doesn't use the network.
+- **`redshot observe`** opens only the URL or page you give it, in a local Playwright browser, or sends the HTTP request you give it (`--method`, `--data`, `--header`). `--cmd` and `--setup` run your project's own entry points (package.json scripts, Makefile targets, project files), without a shell.
+- **`redshot run` / `unlock`** run your tests with `npx playwright test` or `python -m pytest`.
+- **`env:NAME`** in steps, headers, `--data` or commands is replaced with that environment variable. The value goes only to the app or command you point redshot at, and is never written into `.redshot/`.
+- **`redshot login`** opens a browser for you to sign in, and saves the session to `.redshot/auth.json` on your machine. The file is readable only by you, git-ignored, and blocked from Claude's file tools.
+- **Writes:** `.redshot/` (cases, observed screenshots and text, locks) and, on `unlock --fixed`, the test file's known-bug marker line.
 
 ## License
 

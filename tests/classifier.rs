@@ -54,3 +54,20 @@ fn symptom_only_spec() {
     assert!(guessed["why"].as_str().unwrap().contains("only knows the symptom"));
     assert_eq!(v(&["invalid | $42.00 | not.toContainText something absent from the bug"])["verdict"], "RED_INVALID");
 }
+
+#[test]
+fn api_status_assertions() {
+    // backend bugs: assert on a status or a JSON field. Messages copied from Playwright 1.65.
+    use redshot::classify::Run;
+    let run = |m: &str| Run { title: "t".into(), status: "failed".into(), expected_status: "failed".into(), message: m.into() };
+    let neg = "Error: expect(received).not.toBe(expected) // Object.is equality\n\nExpected: not 500\n";
+    assert_eq!(classify_run(&run(neg), None, Some("500")).kind, "valid", "not.toBe(500) is red because the status is 500");
+    assert_eq!(classify_run(&run(neg), Some("200"), Some("500")).kind, "valid");
+    assert_eq!(classify_run(&run(neg), None, Some("404")).kind, "wrong-expectation", "forbids a different status than observed");
+    let pos = "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 200\nReceived: 500\n";
+    assert_eq!(classify_run(&run(pos), Some("200"), Some("500")).kind, "valid");
+    let field = "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 42\nReceived: NaN\n";
+    assert_eq!(classify_run(&run(field), Some("42"), Some("NaN")).kind, "valid");
+    // a negated containment matcher still needs its Received line
+    assert_eq!(classify_run(&run("Error: expect(received).not.toContain(expected)\n\nExpected: not 5\n"), None, Some("5")).kind, "invalid");
+}

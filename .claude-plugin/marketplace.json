@@ -7,9 +7,9 @@
     {
       "name": "redshot",
       "source": "./",
-      "description": "Bug screenshot \u2192 locked red Playwright test.",
+      "description": "Bug report (screenshot or words) → locked red regression test.",
       "category": "testing"
     }
   ],
-  "description": "redshot: bug screenshot \u2192 locked red Playwright test"
+  "description": "redshot: bug report → locked red regression test"
 }

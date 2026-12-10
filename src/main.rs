@@ -1,6 +1,6 @@
-//! redshot: bug screenshot → red Playwright test the agent can't fake.
-//! Commands: new, freeze, run, verify, unlock, status, hook, classify.
-use redshot::{classify::classify, guard};
+//! redshot: bug report → red Playwright test the agent can't fake.
+//! Commands: new, observe, login, freeze, run, verify, unlock, status, hook, classify.
+use redshot::{classify::classify, command, guard};
 use regex::Regex;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -8,12 +8,19 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
-use std::process::{exit, Command};
+use std::process::{exit, Command, Stdio};
+use std::time::{Duration, Instant};
 use std::sync::LazyLock;
 
-static MARKER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?m)^[ \t]*test\.fail\(\);?[ \t]*//[ \t]*redshot.*\n?").unwrap());
+static MARKER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?m)^[ \t]*(test\.fail\(\);?[ \t]*//|@pytest\.mark\.xfail\(strict=True\)[ \t]*#)[ \t]*redshot.*\n?").unwrap());
 
 fn die(msg: impl AsRef<str>, code: i32) -> ! { eprintln!("{}", msg.as_ref()); exit(code) }
+/// env:NAME is replaced from the environment, so passwords and tokens never sit in the case files.
+fn expand(v: &str) -> String {
+    Regex::new(r"env:([A-Za-z_][A-Za-z0-9_]*)").unwrap().replace_all(v, |m: &regex::Captures| {
+        std::env::var(&m[1]).unwrap_or_else(|_| die(format!("redshot: env:{} is not set", &m[1]), 1))
+    }).into_owned()
+}
 /// The frozen expectation as shown to the user: "$42.00", or not "$NaN" for a symptom-only spec.
 fn shown(s: &Value) -> String {
     match s["expected"].as_str() { Some(e) => format!("\"{e}\""), None => format!("not \"{}\"", s["observed"].as_str().unwrap_or("")) }
@@ -76,28 +83,240 @@ impl Ctx {
     fn save_locks(&self, l: &BTreeMap<String, Value>) { write_json(&self.dir.join("locks.json"), &json!(l)) }
 }
 
-// Renders a page the way a user sees it: a screenshot and the visible text, never the source.
+// Shows a bug the way a user (or an API client) sees it: rendered page or HTTP response, never source files.
+// argv[1] is a JSON config: {target, png, txt, root, method, data, headers, steps, auth, saveAuth}. Prints one JSON line: {mode, status, symptoms}.
 const OBSERVE_JS: &str = r#"
 const req = require('module').createRequire(process.cwd() + '/');
-let pw; try { pw = req('@playwright/test'); } catch { pw = req('playwright'); }
-const [target, png, txt] = process.argv.slice(1);
-const url = /^https?:\/\//.test(target) ? target : require('url').pathToFileURL(target).href;
+const fs = require('fs'), { pathToFileURL, fileURLToPath } = require('url');
+const cfg = JSON.parse(process.argv[1]);
+const fail = (m, code = 1) => { console.error('redshot observe: ' + m); process.exit(code); };
+const one = s => String(s).split('\n')[0].slice(0, 200);
+const url = /^https?:\/\//.test(cfg.target) ? cfg.target : pathToFileURL(cfg.target).href;
+// an API answer: JSON at any status, or any non-HTML error body. A dev server serves source as JS/TS/plain text with 200, so those stay hidden.
+function record(status, type, body) {
+  const json = /[\/+]json\b/i.test(type);
+  if (!json && status < 400) fail(cfg.target + ' is not an HTML page or a JSON API (' + (type || 'no content-type') + ')', 3);
+  let pretty = body; if (json) { try { pretty = JSON.stringify(JSON.parse(body), null, 2); } catch {} }
+  fs.writeFileSync(cfg.txt, 'HTTP ' + status + '\n' + pretty + '\n');
+  console.log(JSON.stringify({ mode: 'api', status, symptoms: status >= 400 ? ['HTTP ' + status] : [] }));
+}
+// 2FA: `totp:<base32 secret>` becomes the current 6-digit code (RFC 6238, SHA-1, 30 s)
+function totp(secret) {
+  const bits = [...secret.replace(/[\s=]/g, '').toUpperCase()].map(c => {
+    const v = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c); if (v < 0) fail('totp: the secret is not base32'); return v.toString(2).padStart(5, '0');
+  }).join('');
+  const key = Buffer.from(bits.match(/.{8}/g).map(b => parseInt(b, 2)));
+  const ctr = Buffer.alloc(8); ctr.writeBigUInt64BE(BigInt(Math.floor(Number(process.env.REDSHOT_TOTP_TIME || Date.now() / 1000) / 30))); // the env var is for tests
+  const h = require('crypto').createHmac('sha1', key).update(ctr).digest(), o = h[19] & 15;
+  return String((h.readUInt32BE(o) & 0x7fffffff) % 1e6).padStart(6, '0');
+}
+const value = v => v.startsWith('totp:') ? totp(v.slice(5)) : v;
 (async () => {
+  let pw; try { pw = req('@playwright/test'); } catch { pw = req('playwright'); }
+  const storageState = cfg.auth || undefined; // the session `redshot login` saved
+  if (cfg.method || cfg.data != null) {
+    const headers = { ...cfg.headers };
+    if (cfg.data != null && !Object.keys(headers).some(h => h.toLowerCase() === 'content-type')) headers['content-type'] = 'application/json';
+    const api = await pw.request.newContext({ storageState });
+    const r = await api.fetch(url, { method: cfg.method || 'GET', headers, data: cfg.data ?? undefined, failOnStatusCode: false });
+    record(r.status(), r.headers()['content-type'] || '', await r.text());
+    return api.dispose();
+  }
   let b; try { b = await pw.chromium.launch(); } catch { b = await pw.chromium.launch({ channel: 'chrome' }); }
   try {
-    const page = await b.newPage({ viewport: { width: 1280, height: 800 } });
+    const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, extraHTTPHeaders: cfg.headers, storageState });
+    const symptoms = new Set();
+    const watch = p => {
+      p.on('console', m => { if (m.type() === 'error') symptoms.add('console error: ' + one(m.text())); });
+      p.on('pageerror', e => symptoms.add('page error: ' + one(e.message)));
+      p.on('response', r => { if (r.status() >= 400) symptoms.add('HTTP ' + r.status() + ' ' + r.request().method() + ' ' + r.url()); });
+    };
+    let page = await ctx.newPage();
+    watch(page);
+    // a sign-in pop-up (OAuth): steps continue in it, and go back to the opener when it closes
+    ctx.on('page', p => { watch(p); const back = page; page = p; p.on('close', () => { if (page === p) page = back; }); });
     const res = await page.goto(url, { waitUntil: 'load' });
     const type = (res && res.headers()['content-type']) || '';
-    // a dev server also serves source files (/src/App.tsx); only rendered HTML pages may be observed
-    if (url.startsWith('http') && !type.includes('text/html')) { console.error('redshot observe: ' + url + ' is not an HTML page (' + (type || 'no content-type') + ')'); process.exit(3); }
+    if (url.startsWith('http') && !type.includes('text/html')) {
+      if (cfg.steps.length) fail(cfg.target + ' is not an HTML page, so steps can\'t run on it', 3);
+      return record(res.status(), type, await res.text());
+    }
+    // steps.txt: reach the screen like a user, by visible labels only
+    const nav = async x => {
+      const u = new URL(x, page.url());
+      if (!/^(https?|file):$/.test(u.protocol)) fail('goto: only http(s) URLs and pages in this project');
+      if (u.protocol === 'file:' && !fileURLToPath(u).startsWith(cfg.root + '/')) fail('goto: the page must be inside this project');
+      await page.goto(u.href, { waitUntil: 'load' });
+    };
+    const click = x => page.getByRole('button', { name: x, exact: true }).or(page.getByRole('link', { name: x, exact: true })).or(page.getByText(x, { exact: true })).first();
+    const field = x => page.getByLabel(x, { exact: true }).or(page.getByPlaceholder(x, { exact: true })).first();
+    for (const [i, raw] of cfg.steps.entries()) {
+      const line = raw.trim();
+      if (!line || line.startsWith('#')) continue;
+      const [, verb, rest] = line.match(/^(\S+)\s*(.*)$/);
+      const shown = line.replace(/ = .*/, ' = …'); // never echo a typed value: it may be a password
+      const kv = () => { const j = rest.indexOf(' = '); if (j < 0) fail('steps.txt line ' + (i + 1) + ': write "' + verb + ' <label> = <value>"'); return [rest.slice(0, j).trim(), rest.slice(j + 3)]; };
+      const t = { timeout: 10000 };
+      try {
+        switch (verb.toLowerCase()) {
+          case 'goto': await nav(rest); break;
+          case 'click': {
+            const pop = ctx.waitForEvent('page', { timeout: 750 }).catch(() => null);
+            await click(rest).click(t).catch(e => { if (!/closed/i.test(e.message)) throw e; }); // a pop-up may close itself on submit
+            const p = await pop; if (p) await p.waitForLoadState('load').catch(() => {});
+            break;
+          }
+          case 'fill': { const [k, v] = kv(); await field(k).fill(value(v), t); break; }
+          case 'select': { const [k, v] = kv(); await field(k).selectOption(v, t); break; }
+          case 'press': await page.keyboard.press(rest); break;
+          case 'wait': await page.waitForTimeout(Math.min(Number(rest) || 0, 10000)); break;
+          default: fail('steps.txt line ' + (i + 1) + ': unknown step "' + verb + '". Use goto, click, fill, select, press or wait.');
+        }
+      } catch (e) { fail('steps.txt line ' + (i + 1) + ' (' + shown + ') failed: ' + one(e.message), 4); }
+    }
+    await page.waitForLoadState('load');
     await page.waitForTimeout(300);
-    await page.screenshot({ path: png, fullPage: true });
-    require('fs').writeFileSync(txt, await page.evaluate(() => document.body ? document.body.innerText : ''));
+    if (cfg.saveAuth) { await ctx.storageState({ path: cfg.saveAuth }); console.log(JSON.stringify({ mode: 'login', url: page.url() })); return; }
+    const ct = await page.evaluate(() => document.contentType);
+    if (ct !== 'text/html' && ct !== 'application/xhtml+xml') fail('the steps ended on ' + page.url() + ' (' + ct + '), not an HTML page', 3);
+    await page.screenshot({ path: cfg.png, fullPage: true });
+    const text = await page.evaluate(() => document.body ? document.body.innerText : '');
+    fs.writeFileSync(cfg.txt, text);
+    // text a correct page rarely shows: gives a vague report ("it's broken") something concrete to freeze
+    for (const l of text.split('\n')) if (/\b(NaN|undefined|null|Infinity|Invalid Date)\b|\[object Object\]|something went wrong|\berror\b/i.test(l)) symptoms.add('on page: "' + l.trim().slice(0, 200) + '"');
+    console.log(JSON.stringify({ mode: 'page', status: res ? res.status() : null, symptoms: [...symptoms].slice(0, 20) }));
   } finally { await b.close(); }
-})().catch(e => { console.error('redshot observe: ' + e.message.split('\n')[0]); process.exit(1); });
+})().catch(e => fail(one(e.message) + (e.cause ? ' (' + one(e.cause.code || e.cause.message) + ')' : '')));
 "#;
 
-// shortcut: Playwright only; add Cypress/Vitest-browser runners when someone asks.
+/// Checks a command against command::check, then runs it without a shell (env: values can't inject) in its own process group.
+/// Returns (exit code, or None on timeout; stdout; stderr).
+fn exec(cmd: &str, root: &Path, secs: u64) -> (Option<i32>, String, String) {
+    use std::os::unix::process::CommandExt;
+    let argv = command::split(cmd).and_then(|a| command::check(&a, root).map(|_| a)).unwrap_or_else(|e| die(e, 1));
+    let argv: Vec<String> = argv.iter().map(|a| expand(a)).collect();
+    // a program given as a path is relative to the project, not to wherever redshot was started
+    let prog = if argv[0].contains('/') { root.join(&argv[0]).to_string_lossy().into_owned() } else { argv[0].clone() };
+    let mut ch = Command::new(&prog).args(&argv[1..]).current_dir(root).process_group(0)
+        .stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()
+        .unwrap_or_else(|e| die(format!("redshot: can't run {}: {e}", argv[0]), 1));
+    fn drain(mut r: impl Read + Send + 'static) -> std::thread::JoinHandle<String> {
+        std::thread::spawn(move || { let mut v = Vec::new(); r.read_to_end(&mut v).ok(); String::from_utf8_lossy(&v).into_owned() })
+    }
+    let (out, err) = (drain(ch.stdout.take().unwrap()), drain(ch.stderr.take().unwrap()));
+    let start = Instant::now();
+    let code = loop {
+        if let Some(st) = ch.try_wait().ok().flatten() { break Some(st.code().unwrap_or(-1)); }
+        if start.elapsed() >= Duration::from_secs(secs) {
+            Command::new("kill").args(["-9", &format!("-{}", ch.id())]).output().ok(); // the whole group, so no child keeps the pipes open
+            ch.wait().ok();
+            break None;
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    };
+    (code, out.join().unwrap_or_default(), err.join().unwrap_or_default())
+}
+
+// Opens a real browser for the user to sign in (CAPTCHA, 2FA, SSO pop-ups are theirs to pass), saving the session until they close it.
+const LOGIN_JS: &str = r#"
+const req = require('module').createRequire(process.cwd() + '/');
+let pw; try { pw = req('@playwright/test'); } catch { pw = req('playwright'); }
+const [target, out] = process.argv.slice(1);
+(async () => {
+  const headless = !!process.env.REDSHOT_HEADLESS; // tests only
+  let b; try { b = await pw.chromium.launch({ headless }); } catch { b = await pw.chromium.launch({ headless, channel: 'chrome' }); }
+  const ctx = await b.newContext();
+  const page = await ctx.newPage();
+  await page.goto(target);
+  if (process.env.REDSHOT_LOGIN_TEST_CLOSE) setTimeout(() => page.close(), 1500); // tests: the same close event as the user shutting the tab
+  const until = Date.now() + 1000 * Number(process.env.REDSHOT_LOGIN_SECONDS || 600);
+  let saved = false;
+  while (ctx.pages().length && Date.now() < until) {
+    try { await ctx.storageState({ path: out }); saved = true; } catch {}
+    await new Promise(r => setTimeout(r, 1000));
+  }
+  const open = ctx.pages().length > 0;
+  await b.close().catch(() => {});
+  console.log(saved ? (open ? 'timeout' : 'closed') : 'nothing');
+})().catch(e => { console.error('redshot login: ' + e.message.split('\n')[0]); process.exit(1); });
+"#;
+
+/// The test runner for a file: pytest for .py, otherwise Playwright. `marked` runs only the known-bug tests.
+fn runner(file: &str, marked: bool) -> Result<Value, String> {
+    if file.ends_with(".py") { pytest(file, marked) } else { playwright(file) }
+}
+
+/// Python, so jobs in Python projects need no Node: pytest 3×, its JUnit XML reshaped into Playwright's report for the classifier.
+fn pytest(file: &str, marked: bool) -> Result<Value, String> {
+    let py = std::env::var("REDSHOT_PYTHON").ok()
+        .or_else(|| [".venv/bin/python", "venv/bin/python"].iter().find(|p| Path::new(p).is_file()).map(|p| p.to_string()))
+        .unwrap_or_else(|| "python3".into());
+    let xml = std::env::temp_dir().join(format!("redshot-pytest-{}.xml", std::process::id()));
+    let mut specs: BTreeMap<String, Vec<Value>> = BTreeMap::new();
+    for _ in 0..3 {
+        fs::remove_file(&xml).ok();
+        let mut cmd = Command::new(&py);
+        // --runxfail: report the real assertion of a known-bug test instead of "xfailed"
+        cmd.args(["-m", "pytest", file, "-q", "-vv", "-p", "no:cacheprovider", "--runxfail", &format!("--junitxml={}", xml.display())]);
+        if marked { cmd.args(["-m", "xfail"]); }
+        let o = cmd.output().map_err(|e| format!("redshot: can't run {py}: {e}"))?;
+        let Ok(text) = fs::read_to_string(&xml) else {
+            return Err(format!("redshot: pytest produced no report (is pytest installed for {py}? set REDSHOT_PYTHON).\n{}", String::from_utf8_lossy(&o.stderr).chars().take(800).collect::<String>()));
+        };
+        for (name, status, message) in junit(&text) {
+            specs.entry(name).or_default().push(json!({"status": status, "errors": [{"message": message}]}));
+        }
+    }
+    fs::remove_file(&xml).ok();
+    let expected = if marked { "failed" } else { "passed" };
+    let specs: Vec<Value> = specs.into_iter().map(|(t, r)| json!({"title": t, "tests": [{"expectedStatus": expected, "results": r}]})).collect();
+    Ok(json!({"suites": [{"specs": specs}]}))
+}
+
+/// (test name, passed|failed|skipped, message in Playwright's shape) for each JUnit <testcase>.
+fn junit(xml: &str) -> Vec<(String, &'static str, String)> {
+    let un = |s: &str| s.replace("&#10;", "\n").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&apos;", "'").replace("&#39;", "'").replace("&amp;", "&");
+    let case = Regex::new(r#"(?s)<testcase\b[^>]*?\bname="([^"]*)"[^>]*?(/>|>(.*?)</testcase>)"#).unwrap();
+    let fail = Regex::new(r#"<(failure|error)\b[^>]*?\bmessage="([^"]*)""#).unwrap();
+    case.captures_iter(xml).map(|c| {
+        let body = c.get(3).map_or("", |m| m.as_str());
+        match fail.captures(body) {
+            Some(f) => (un(&c[1]), "failed", py_assert(&un(&f[2]))),
+            None if body.contains("<skipped") => (un(&c[1]), "skipped", String::new()),
+            None => (un(&c[1]), "passed", String::new()),
+        }
+    }).collect()
+}
+
+/// pytest's `assert a == b` / `!=` / `in` / `not in` as the expect() message Playwright would print; anything else stays as is (RED_INVALID).
+fn py_assert(msg: &str) -> String {
+    let line = msg.lines().next().unwrap_or("");
+    let Some(expr) = line.strip_prefix("AssertionError: assert ").or_else(|| line.strip_prefix("assert ")) else { return msg.to_string() };
+    // split at the operator outside quotes
+    let (mut q, mut esc) = (None, false);
+    let b = expr.as_bytes();
+    for i in 0..b.len() {
+        let ch = b[i] as char;
+        if esc { esc = false; continue }
+        match (q, ch) {
+            (Some(_), '\\') => esc = true,
+            (Some(x), c) if c == x => q = None,
+            (None, '\'' | '"') => q = Some(ch),
+            (None, ' ') => for (op, m) in [(" == ", "toBe"), (" != ", "not.toBe"), (" not in ", "not.toContain"), (" in ", "toContain")] {
+                if !expr[i..].starts_with(op) { continue }
+                let (l, r) = (&expr[..i], &expr[i + op.len()..]);
+                // `a == b`: a is what the code gave; `x in y`: x is what should be in y
+                let (exp, rec) = if op.contains("in") { (l, r) } else { (r, l) };
+                let neg = if m.starts_with("not.") { "not " } else { "" };
+                return format!("Error: expect(received).{m}(expected)\n\nExpected: {neg}{exp}\nReceived: {rec}\n");
+            },
+            _ => {}
+        }
+    }
+    msg.to_string()
+}
+
+// shortcut: Playwright and pytest; add Cypress/Vitest-browser runners when someone asks.
 fn playwright(file: &str) -> Result<Value, String> {
     let o = Command::new("npx").args(["playwright", "test", file, "--reporter=json", "--retries=0", "--repeat-each=3"]).output()
         .map_err(|e| format!("redshot: can't run npx: {e}"))?;
@@ -143,14 +362,45 @@ fn main() {
             println!("redshot: case {id} · blindfold on\n  1. {look}\n  2. Fill Observed/Expected/Steps in .redshot/cases/{id}/spec.md from what you saw and the user's words only\n  3. redshot freeze {id}");
         }
         "observe" => {
-            // see the bug like a user while blindfolded: rendered page only, never source files
-            let usage = "redshot observe <case> <http(s) URL | path/to/page.html>";
+            // see the bug like a user while blindfolded: rendered page or HTTP response only, never source files
+            let usage = "redshot observe <case> <http(s) URL | path/to/page.html> [--method POST] [--data '<body>'] [--header 'Name: value']… [--setup '<cmd>']\n       redshot observe <case> --cmd '<command>' [--setup '<cmd>'] [--timeout secs]";
             let c = Ctx::here();
             let s = c.state(&pos(1, usage));
             let id = s["id"].as_str().unwrap().to_string();
             if !matches!(s["phase"].as_str(), Some("blind" | "repro")) { die(format!("redshot: {id} is {}; observe is for before the test is locked.", s["phase"].as_str().unwrap_or("?")), 1) }
+            let env = expand;
+            let secs: u64 = opt("--timeout").map(|t| t.parse().unwrap_or_else(|_| die("redshot observe: --timeout takes seconds", 1))).unwrap_or(120);
+            let cmd = opt("--cmd");
+            if let Some(cm) = &cmd { command::split(cm).and_then(|a| command::check(&a, &c.root)).unwrap_or_else(|e| die(e, 1)); }
+            // seed data or any other preparation, before the bug is looked at
+            if let Some(shown) = opt("--setup") {
+                let (code, o, e) = exec(&shown, &c.root, secs);
+                if code != Some(0) {
+                    let tail: String = format!("{o}{e}").chars().rev().take(800).collect::<Vec<_>>().into_iter().rev().collect();
+                    die(format!("redshot observe: setup `{shown}` {}\n{tail}", code.map_or(format!("timed out after {secs}s"), |c| format!("exited {c}"))), 1)
+                }
+            }
+            let txt = c.case_dir(&id).join("observed.txt");
+            if let Some(shown) = cmd {
+                // a job or script with no HTTP surface: what it prints and how it exits is what a user sees
+                if c.case_dir(&id).join("steps.txt").exists() { die("redshot observe: steps.txt is for pages; move it aside to observe a command.", 1) }
+                fs::remove_file(c.case_dir(&id).join("observed.png")).ok();
+                let (code, o, e) = exec(&shown, &c.root, secs);
+                let status = code.map_or(format!("timed out after {secs}s"), |c| format!("exit {c}"));
+                fs::write(&txt, format!("$ {shown}\n{status}\n--- stdout\n{o}\n--- stderr\n{e}\n")).unwrap();
+                let mut symptoms: Vec<String> = if code == Some(0) { vec![] } else { vec![status.clone()] };
+                let bad = Regex::new(r"(?i)\b(error|exception|traceback|panic(ked)?|fatal|failed|NaN|undefined)\b").unwrap();
+                symptoms.extend(o.lines().chain(e.lines()).filter(|l| bad.is_match(l)).map(|l| format!("output: \"{}\"", l.trim().chars().take(200).collect::<String>())).take(20));
+                let all = fs::read_to_string(&txt).unwrap_or_default();
+                let cut: String = all.chars().take(2000).collect();
+                let more = if all.chars().count() > 2000 { "\n…" } else { "" };
+                let found = if symptoms.is_empty() { "\n---\nno symptom spotted (exit 0, no error lines)".to_string() } else { format!("\n---\npossible symptoms:\n  {}", symptoms.join("\n  ")) };
+                println!("redshot: observed `{shown}` · {status}\n  output .redshot/cases/{id}/observed.txt\n---\n{cut}{more}{found}");
+                return;
+            }
             let target = pos(2, usage);
-            let target = if target.starts_with("http://") || target.starts_with("https://") { target } else {
+            let http = target.starts_with("http://") || target.starts_with("https://");
+            let target = if http { target } else {
                 let p = c.root.join(target.strip_prefix("file://").unwrap_or(&target));
                 let html = p.extension().is_some_and(|e| e.eq_ignore_ascii_case("html") || e.eq_ignore_ascii_case("htm"));
                 if !html { die("redshot observe: only http(s) URLs and .html pages. It shows what a user sees, not source files.", 1) }
@@ -158,13 +408,71 @@ fn main() {
                 if !abs.starts_with(&c.root) { die("redshot observe: the page must be inside this project.", 1) }
                 abs.to_string_lossy().into_owned()
             };
-            let (png, txt) = (c.case_dir(&id).join("observed.png"), c.case_dir(&id).join("observed.txt"));
-            let o = Command::new("node").arg("-e").arg(OBSERVE_JS).args([&target, &png.to_string_lossy().into_owned(), &txt.to_string_lossy().into_owned()])
+            let (method, data) = (opt("--method").map(|m| m.to_uppercase()), opt("--data").map(|d| env(&d)));
+            if (method.is_some() || data.is_some()) && !http { die("redshot observe: --method and --data need an http(s) URL.", 1) }
+            let mut headers = serde_json::Map::new();
+            for w in args.windows(2).filter(|w| w[0] == "--header") {
+                let Some((k, v)) = w[1].split_once(':') else { die("redshot observe: write --header 'Name: value'", 1) };
+                headers.insert(k.trim().into(), env(v.trim()).into());
+            }
+            let steps_file = c.case_dir(&id).join("steps.txt");
+            let steps: Vec<String> = fs::read_to_string(&steps_file).map(|t| t.lines().map(env).collect()).unwrap_or_default();
+            if !steps.is_empty() && (method.is_some() || data.is_some()) { die("redshot observe: steps.txt is for pages; drop --method/--data, or move steps.txt aside for an API call.", 1) }
+            let png = c.case_dir(&id).join("observed.png");
+            fs::remove_file(&png).ok(); // a page screenshot from an earlier observe must not pass for this one
+            let cfg = json!({"target": target, "png": png, "txt": txt, "root": c.root, "method": method, "data": data, "headers": headers, "steps": steps,
+                "auth": Some(c.root.join(guard::AUTH)).filter(|a| a.is_file())});
+            let o = Command::new("node").arg("-e").arg(OBSERVE_JS).arg(cfg.to_string())
                 .current_dir(&c.root).output().unwrap_or_else(|e| die(format!("redshot: can't run node: {e}"), 1));
             if !o.status.success() { die(String::from_utf8_lossy(&o.stderr).trim().to_string(), 1) }
+            let r: Value = serde_json::from_slice(&o.stdout).unwrap_or_else(|_| die(format!("redshot observe: unexpected output: {}", String::from_utf8_lossy(&o.stdout).trim()), 1));
             let text = fs::read_to_string(&txt).unwrap_or_default();
-            let shown: String = text.chars().take(2000).collect();
-            println!("redshot: observed {target}\n  screenshot .redshot/cases/{id}/observed.png · text .redshot/cases/{id}/observed.txt\n---\n{shown}{}", if text.chars().count() > 2000 { "\n…" } else { "" });
+            let cut: String = text.chars().take(2000).collect();
+            let more = if text.chars().count() > 2000 { "\n…" } else { "" };
+            let saved = if r["mode"] == "api" { format!("response .redshot/cases/{id}/observed.txt") } else { format!("screenshot .redshot/cases/{id}/observed.png · text .redshot/cases/{id}/observed.txt") };
+            let ran = if steps.is_empty() { String::new() } else { format!(" after {} step(s)", steps.iter().filter(|l| !l.trim().is_empty() && !l.trim().starts_with('#')).count()) };
+            let symptoms: Vec<&str> = r["symptoms"].as_array().map(|a| a.iter().filter_map(Value::as_str).collect()).unwrap_or_default();
+            let found = if symptoms.is_empty() { "\n---\nno symptom spotted (no error text, console error or failed request)".to_string() } else { format!("\n---\npossible symptoms:\n  {}", symptoms.join("\n  ")) };
+            println!("redshot: observed {target}{ran}\n  {saved}\n---\n{cut}{more}{found}");
+        }
+        "login" => {
+            let usage = "redshot login <http(s) URL of the sign-in page> [--steps .redshot/login.txt]";
+            let target = pos(1, usage);
+            if !(target.starts_with("http://") || target.starts_with("https://")) { die(format!("usage: {usage}"), 1) }
+            let c = Ctx::here();
+            fs::create_dir_all(&c.dir).unwrap();
+            // the session is a secret: keep it out of git
+            let gi = c.dir.join(".gitignore");
+            let cur = fs::read_to_string(&gi).unwrap_or_default();
+            if !cur.lines().any(|l| l.trim() == "auth.json") { fs::write(&gi, format!("{cur}auth.json\n")).unwrap(); }
+            let auth = c.root.join(guard::AUTH);
+            if let Some(f) = opt("--steps") {
+                // CI: no window, no person. Sign in by visible labels, secrets from env:NAME.
+                let p = fs::canonicalize(c.root.join(&f)).unwrap_or_else(|_| die(format!("redshot login: {f} not found"), 1));
+                if !p.starts_with(&c.dir) { die("redshot login: keep the steps file in .redshot/ (e.g. .redshot/login.txt).", 1) }
+                let steps: Vec<String> = fs::read_to_string(&p).unwrap_or_default().lines().map(expand).collect();
+                let tmp = std::env::temp_dir().join(format!("redshot-login-{}", std::process::id()));
+                let cfg = json!({"target": target, "png": tmp.with_extension("png"), "txt": tmp.with_extension("txt"), "root": c.root, "headers": {}, "steps": steps, "saveAuth": auth});
+                let o = Command::new("node").arg("-e").arg(OBSERVE_JS).arg(cfg.to_string()).current_dir(&c.root).output()
+                    .unwrap_or_else(|e| die(format!("redshot: can't run node: {e}"), 1));
+                if !o.status.success() { die(String::from_utf8_lossy(&o.stderr).trim().replace("redshot observe:", "redshot login:"), 1) }
+                use std::os::unix::fs::PermissionsExt;
+                fs::set_permissions(&auth, fs::Permissions::from_mode(0o600)).ok();
+                let at: Value = serde_json::from_slice(&o.stdout).unwrap_or_default();
+                println!("redshot login: signed in with {f}, ended on {}; session saved to .redshot/auth.json (git-ignored).", at["url"].as_str().unwrap_or("?"));
+                return;
+            }
+            eprintln!("redshot login: a browser window is opening at {target}.\n  Sign in yourself (CAPTCHA, 2FA and SSO pop-ups included), then close the window. Up to 10 minutes.");
+            let o = Command::new("node").arg("-e").arg(LOGIN_JS).args([target.as_str(), &auth.to_string_lossy()])
+                .current_dir(&c.root).stderr(Stdio::inherit()).output().unwrap_or_else(|e| die(format!("redshot: can't run node: {e}"), 1));
+            if !o.status.success() { exit(1) }
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(&auth, fs::Permissions::from_mode(0o600)).ok();
+            match String::from_utf8_lossy(&o.stdout).trim() {
+                "nothing" => die("redshot login: the window closed before anything was saved. Try again.", 1),
+                "timeout" => println!("redshot login: time limit reached; saved the session as it was then to .redshot/auth.json (git-ignored)."),
+                _ => println!("redshot login: session saved to .redshot/auth.json (git-ignored). observe uses it; in a test use `test.use({{ storageState: '.redshot/auth.json' }})`."),
+            }
         }
         "freeze" => {
             let c = Ctx::here();
@@ -199,9 +507,9 @@ fn main() {
             let file = pos(2, "redshot run <case> <test-file>");
             let id = s["id"].as_str().unwrap().to_string();
             if !matches!(s["phase"].as_str(), Some("repro" | "red")) { die(format!("redshot: {id} is {}; run needs a frozen spec.", s["phase"].as_str().unwrap_or("?")), 1) }
-            if !MARKER.is_match(&fs::read_to_string(&file).unwrap_or_default()) { die("redshot: add `test.fail(); // redshot: known bug` as the first line of the test body so the suite stays green until the fix.", 1) }
+            if !MARKER.is_match(&fs::read_to_string(&file).unwrap_or_default()) { die("redshot: mark the test as a known bug so the suite stays green until the fix: `test.fail(); // redshot: known bug` as the first line of a Playwright test, or `@pytest.mark.xfail(strict=True)  # redshot: known bug` above a pytest test.", 1) }
             let (expected, observed) = (s["expected"].as_str().map(String::from), s["observed"].as_str().map(String::from));
-            let res = classify(&playwright(&file).unwrap_or_else(|e| die(e, 1)), expected.as_deref(), observed.as_deref(), |r| r.expected_status == "failed");
+            let res = classify(&runner(&file, true).unwrap_or_else(|e| die(e, 1)), expected.as_deref(), observed.as_deref(), |r| r.expected_status == "failed");
             let runs = res["runs"].as_array().unwrap();
             let head = runs.first().and_then(|r| r["received"].as_str()).map(|r| format!(" (got \"{r}\")")).unwrap_or_default();
             let mut proof = res.clone();
@@ -265,7 +573,7 @@ fn main() {
             if locks.get(&test).and_then(|l| l["hash"].as_str()) != Some(&sha(&abs)) { die(format!("redshot: {test} changed while locked. Restore it (git checkout) before unlocking."), 1) }
             fs::write(&abs, MARKER.replace(&before, "").as_ref()).unwrap();
             let titles: Vec<String> = s["titles"].as_array().map(|a| a.iter().filter_map(|t| t.as_str().map(String::from)).collect()).unwrap_or_default();
-            let report = playwright(abs.to_str().unwrap()).unwrap_or_else(|e| { fs::write(&abs, &before).ok(); die(format!("{e}\nTest restored and still locked."), 1) });
+            let report = runner(abs.to_str().unwrap(), false).unwrap_or_else(|e| { fs::write(&abs, &before).ok(); die(format!("{e}\nTest restored and still locked."), 1) });
             let res = classify(&report, s["expected"].as_str(), s["observed"].as_str(), |r| titles.is_empty() || titles.contains(&r.title));
             if res["verdict"] != "GREEN" {
                 fs::write(&abs, &before).ok();
@@ -326,7 +634,7 @@ fn main() {
             println!("{}", classify(&report, expected.as_deref(), observed.as_deref(), |_| true));
         }
         _ => {
-            println!("redshot new <screenshot> | new --note \"...\" | observe <case> <url> | freeze <case> | run <case> <test> | verify [--base ref] | unlock <case> --fixed | status | classify <report> --expected X");
+            println!("redshot new <screenshot> | new --note \"...\" | observe <case> <url> | observe <case> --cmd '<job>' | login <url> | freeze <case> | run <case> <test> | verify [--base ref] | unlock <case> --fixed | status | classify <report> --expected X");
             if !matches!(cmd, "" | "help" | "--help") { exit(1) }
         }
     }

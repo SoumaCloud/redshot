@@ -1,9 +1,24 @@
 {
   "name": "redshot",
-  "version": "0.2.0",
-  "description": "Turn a bug screenshot into a red Playwright test your coding agent can't fake. Claude Code plugin: blindfold, right-reason check, test lock, CI verify.",
+  "version": "0.3.0",
+  "description": "Turn a bug report into a red regression test your coding agent can't fake. Claude Code plugin: blindfold, right-reason check, test lock, CI verify.",
   "private": true,
-  "scripts": { "test": "cargo test --release" },
-  "keywords": ["claude-code", "claude-code-plugin", "playwright", "regression-test", "bug-reproduction", "screenshot", "ai-agent", "tdd", "test-lock", "e2e", "red-test"],
+  "scripts": {
+    "test": "cargo test --release"
+  },
+  "keywords": [
+    "claude-code",
+    "claude-code-plugin",
+    "playwright",
+    "regression-test",
+    "bug-reproduction",
+    "ai-agent",
+    "tdd",
+    "test-lock",
+    "e2e",
+    "red-test",
+    "pytest",
+    "api-testing"
+  ],
   "license": "MIT"
 }

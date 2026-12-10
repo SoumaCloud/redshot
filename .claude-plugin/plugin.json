@@ -1,15 +1,19 @@
 {
   "name": "redshot",
-  "version": "0.2.0",
-  "description": "Turn a bug screenshot into a red Playwright test your agent isn't allowed to fake.",
+  "version": "0.3.0",
+  "description": "Turn a bug report (a screenshot or just words) into a failing regression test your agent can't fake: blindfold, right-reason check, test lock. Web pages, HTTP APIs and background jobs; Playwright or pytest.",
   "license": "MIT",
   "keywords": [
     "playwright",
+    "pytest",
     "regression-test",
-    "screenshot",
+    "bug-reproduction",
+    "test-lock",
     "tdd"
   ],
   "author": {
     "name": "Soumadip"
-  }
+  },
+  "homepage": "https://github.com/SoumaCloud/redshot",
+  "repository": "https://github.com/SoumaCloud/redshot"
 }

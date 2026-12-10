@@ -15,7 +15,8 @@ static PATCHES: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b(git\s+(apply|
 static EXT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"\.\w{1,6}["')]*$"#).unwrap());
 static OPEN_SPEC: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\.redshot/cases/[^/]+/spec\.md$").unwrap());
 static STATE_FILE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\.redshot/cases/[^/]+/state\.json$").unwrap());
-static TRUSTED: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"^\s*("([^"\n]*)"|'([^'\n]*)'|(\S+))(\s[^;&|`$<>\n]*)?$"#).unwrap());
+// arguments may be single-quoted: the shell expands nothing inside '…', so an API URL's `&` or a JSON body is safe there
+static TRUSTED: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"^\s*("([^"\n]*)"|'([^'\n]*)'|(\S+))(\s(?:'[^'\n]*'|[^;&|`$<>\n'])*)?$"#).unwrap());
 
 const FILE_TOOLS: [&str; 7] = ["Read", "Grep", "Glob", "Edit", "Write", "MultiEdit", "NotebookEdit"];
 const WRITE_TOOLS: [&str; 4] = ["Edit", "Write", "MultiEdit", "NotebookEdit"];
@@ -30,7 +31,7 @@ pub struct Ctx<'a> {
 }
 
 /// Lexical path.resolve + path.relative against root; "../…" when outside.
-fn rel(root: &Path, p: &str) -> String {
+pub(crate) fn rel(root: &Path, p: &str) -> String {
     let joined = if Path::new(p).is_absolute() { PathBuf::from(p) } else { root.join(if p.is_empty() { "." } else { p }) };
     let mut out: Vec<String> = Vec::new();
     for c in joined.components() {
@@ -44,9 +45,13 @@ fn rel(root: &Path, p: &str) -> String {
     if out.len() >= base.len() && out[..base.len()] == base[..] { out[base.len()..].join("/") } else { format!("../{}", out.join("/")) }
 }
 
-fn in_redshot(r: &str) -> bool { r == ".redshot" || r.starts_with(".redshot/") }
+pub const AUTH: &str = ".redshot/auth.json";
+const AUTH_MSG: &str = "redshot: .redshot/auth.json is the user's saved login session. Use it by path (Playwright `storageState`), never open it.";
+// shortcut: like the Bash checks, a heuristic; `verify` can't see a leaked session, so keep auth.json out of git (redshot login adds the .gitignore).
+
+pub(crate) fn in_redshot(r: &str) -> bool { r == ".redshot" || r.starts_with(".redshot/") }
 fn bare(t: &str) -> &str { t.trim_matches(|c| c == '"' || c == '\'') }
-fn pathy(t: &str) -> bool {
+pub(crate) fn pathy(t: &str) -> bool {
     !t.starts_with('-') && (t.contains('/') || t == "." || t == ".." || EXT.is_match(t) || t.contains('*'))
 }
 fn writes_to(cmd: &str, f: &str) -> bool {
@@ -74,6 +79,7 @@ pub fn decide(tool: &str, input: &Value, ctx: &Ctx) -> Option<String> {
     if FILE_TOOLS.contains(&tool) {
         let target = ["file_path", "notebook_path", "path"].iter().find_map(|k| input.get(*k).and_then(Value::as_str)).unwrap_or("");
         let r = rel(root, target);
+        if r == AUTH { return Some(AUTH_MSG.into()); }
         if WRITE_TOOLS.contains(&tool) {
             if let Some(c) = locks.get(&r) { return Some(lock_msg(&r, c)); }
             if STATE_FILE.is_match(&r) { return Some(lock_msg(&r, STATE)); }
@@ -89,6 +95,7 @@ pub fn decide(tool: &str, input: &Value, ctx: &Ctx) -> Option<String> {
 
     let cmd = input.get("command").and_then(Value::as_str).unwrap_or("");
     if trusted_call(cmd, ctx) { return None; }
+    if cmd.contains("auth.json") && cmd.split_whitespace().any(|t| rel(root, bare(t)) == AUTH) { return Some(AUTH_MSG.into()); }
     let tokens: Vec<&str> = cmd.split(|c: char| c.is_whitespace() || ";&|()".contains(c)).filter(|t| !t.is_empty()).collect();
     let writes = WRITE_OPS.is_match(cmd);
 
@@ -160,6 +167,20 @@ mod tests {
         assert_eq!(run(Some("cart"), &[], "Bash", json!({"command": "/opt/redshot/skills/redshot/../../scripts/redshot observe cart index.html"})), None);
         assert!(run(Some("cart"), &[], "Bash", json!({"command": "/opt/redshot/skills/../../tmp/redshot observe cart index.html"})).is_some());
         assert!(run(None, &["tests/cart.spec.ts"], "Bash", json!({"command": "redshot status && sed -i s/a/b/ tests/cart.spec.ts"})).is_some());
+        // single-quoted arguments may hold & $ > (API URLs, JSON bodies); unquoted or double-quoted ones may not
+        assert_eq!(run(Some("cart"), &[], "Bash", json!({"command": "redshot observe cart 'http://localhost:3000/api/o?a=1&b=2' --data '{\"q\":\"a>b\"}'"})), None);
+        assert!(run(Some("cart"), &[], "Bash", json!({"command": "redshot observe cart 'x' && cat src/app.ts"})).is_some());
+        assert!(run(Some("cart"), &[], "Bash", json!({"command": "redshot observe cart \"$(cat src/app.ts)\""})).is_some());
+        assert!(run(Some("cart"), &[], "Bash", json!({"command": "redshot observe cart 'x' 'y; cat src/app.ts"})).is_some());
+    }
+
+    #[test]
+    fn login_session_is_never_read() {
+        for blind in [None, Some("cart")] {
+            assert!(run(blind, &[], "Read", json!({"file_path": "/repo/.redshot/auth.json"})).unwrap().contains("login session"));
+            assert!(run(blind, &[], "Bash", json!({"command": "cat .redshot/auth.json"})).unwrap().contains("login session"));
+        }
+        assert_eq!(run(None, &[], "Read", json!({"file_path": "/repo/tests/auth.json"})), None);
     }
 
     #[test]

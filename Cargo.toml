@@ -1,8 +1,8 @@
 [package]
 name = "redshot"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
-description = "Turn a bug screenshot into a red Playwright test your coding agent can't fake."
+description = "Turn a bug report into a red regression test your coding agent can't fake."
 license = "MIT"
 rust-version = "1.80"
 
