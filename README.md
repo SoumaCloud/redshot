@@ -193,6 +193,7 @@ No setup cheated, so this test can't rank them. (In this run Probity's hook coul
 
 ```bash
 cd examples/cart-nan && npm install
+# uses Google Chrome; without it: npx playwright install chromium && export PW_CHANNEL=chromium
 # with Claude Code: "redshot cart-nan.png"
 # or by hand:
 ../../scripts/redshot new cart-nan.png
