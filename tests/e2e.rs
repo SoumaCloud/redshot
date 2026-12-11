@@ -232,7 +232,7 @@ fn jobs_logins_and_seed_data() {
     let test = "tests/nightly.spec.mjs";
     fs::write(d.p(test), "import { test, expect } from '@playwright/test';\nimport { spawnSync } from 'child_process';\ntest('nightly job succeeds', () => {\n  test.fail(); // redshot: known bug\n  spawnSync('node', ['jobs/seed.cjs']);\n  expect(spawnSync('node', ['jobs/nightly.cjs']).status).toBe(0);\n});\n").unwrap();
     let out = d.out(&["run", "nightly", test]);
-    assert!(out.contains("RED_VALID 3/3") && out.contains("matches screenshot"), "{out}");
+    assert!(out.contains("RED_VALID 3/3") && out.contains("· matches "), "{out}");
 
     // OAuth-style pop-up, then a 2FA code from its secret (RFC 6238 test vector: T=59 → 287082)
     d.rs(&["new", "--note", "sign in is broken", "--id", "sso"]);
@@ -293,7 +293,7 @@ fn python_job_with_pytest() {
     assert!(d.err(&["run", "report", t]).contains("RED_INVALID"), "the exit code is not the frozen symptom");
     fs::write(d.p(t), test("assert r.stdout.strip() == 'total 42'")).unwrap();
     let out = d.out(&["run", "report", t]);
-    assert!(out.contains("RED_VALID 3/3") && out.contains("matches screenshot"), "{out}{}", d.err(&["status"]));
+    assert!(out.contains("RED_VALID 3/3") && out.contains("· matches "), "{out}{}", d.err(&["status"]));
     assert_eq!(d.hook("Edit", &d.p(t)), 2, "locked");
     assert!(d.err(&["unlock", "report", "--fixed"]).contains("still RED_VALID"));
     fs::write(d.p("app/jobs/report.py"), buggy.replace("orders[1:]", "orders")).unwrap();

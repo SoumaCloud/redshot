@@ -4,7 +4,7 @@ use redshot::{classify::classify, command, guard};
 use regex::Regex;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -23,21 +23,69 @@ fn expand(v: &str) -> String {
 }
 /// The frozen expectation as shown to the user: "$42.00", or not "$NaN" for a symptom-only spec.
 /// Code the test may not contain: the case's frozen `Forbid:` lines plus the project's .redshot/forbid.txt
-/// (which the agent can't edit). Checked in the test file and every conftest.py above it, so a fixture
-/// can't smuggle the mock in. Returns the first hit as "<file> uses `<text>`".
-// shortcut: literal substrings in the test and conftest.py only; follow imported helpers if someone hides a mock there.
+/// (which the agent can't edit). Checked in the test, every conftest.py above it, and the project files they
+/// import (Python modules, relative JS/TS imports), so a helper can't smuggle the mock in. Returns "<file> uses `<text>`".
+// shortcut: literal substrings, static imports only; dynamic imports (importlib, require(variable)) are not followed.
 fn forbidden(root: &Path, s: &Value, test: &Path) -> Option<String> {
     let mut rules: Vec<String> = s["forbid"].as_array().map(|a| a.iter().filter_map(|f| f.as_str().map(String::from)).collect()).unwrap_or_default();
     rules.extend(fs::read_to_string(root.join(".redshot/forbid.txt")).unwrap_or_default().lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')).map(String::from));
     if rules.is_empty() { return None }
+    let root = &fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
     let test = if test.is_absolute() { test.to_path_buf() } else { root.join(test) };
-    let mut files = vec![test.clone()];
+    let test = fs::canonicalize(&test).unwrap_or(test);
+    let mut todo = vec![test.clone()];
     let mut d = test.parent();
-    while let Some(dir) = d.filter(|d| d.starts_with(root)) { files.push(dir.join("conftest.py")); d = dir.parent(); }
-    files.iter().find_map(|f| {
-        let code = fs::read_to_string(f).ok()?;
-        rules.iter().find(|r| code.contains(r.as_str())).map(|r| format!("{} uses `{r}`", f.strip_prefix(root).unwrap_or(f).display()))
-    })
+    while let Some(dir) = d.filter(|d| d.starts_with(root)) { todo.push(dir.join("conftest.py")); d = dir.parent(); }
+    let py = Regex::new(r"(?m)^\s*(?:from\s+(\.*[\w.]*)\s+import\s+\(?\s*([\w\s,]+)|import\s+([\w.]+(?:\s*,\s*[\w.]+)*))").unwrap();
+    let js = Regex::new(r#"(?:\bfrom|\bimport|require\()\s*\(?\s*['"](\.{1,2}/[^'"]+)['"]"#).unwrap();
+    let mut seen = HashSet::new();
+    while let Some(f) = todo.pop() {
+        if seen.len() > 500 || !seen.insert(f.clone()) { continue }
+        let Ok(code) = fs::read_to_string(&f) else { continue };
+        if let Some(r) = rules.iter().find(|r| code.contains(r.as_str())) { return Some(format!("{} uses `{r}`", f.strip_prefix(root).unwrap_or(&f).display())) }
+        let dir = f.parent().unwrap_or(root).to_path_buf();
+        let mut cands: Vec<PathBuf> = vec![];
+        if f.extension().is_some_and(|e| e == "py") {
+            for m in py.captures_iter(&code) {
+                // `from pkg import a, b` may name submodules: try pkg/a too
+                let names: Vec<&str> = m.get(2).map(|n| n.as_str().split([',', '\n']).map(|x| x.split_whitespace().next().unwrap_or("")).filter(|x| !x.is_empty()).collect()).unwrap_or_default();
+                let mods: Vec<String> = match (m.get(1), m.get(3)) {
+                    (Some(rel), _) => {
+                        let dots = rel.as_str().chars().take_while(|c| *c == '.').count();
+                        let name = rel.as_str()[dots..].replace('.', "/");
+                        let with = |n: &str| names.iter().map(|x| if n.is_empty() { x.to_string() } else { format!("{n}/{x}") }).chain([n.to_string()]).collect::<Vec<_>>();
+                        if dots == 0 { with(&name) } else {
+                            let base = (1..dots).fold(dir.clone(), |b, _| b.parent().map(Path::to_path_buf).unwrap_or(b));
+                            for n in with(&name) {
+                                let p = if n.is_empty() { base.join("__init__") } else { base.join(&n) };
+                                cands.extend([p.with_extension("py"), p.join("__init__.py")]);
+                            }
+                            continue;
+                        }
+                    }
+                    (None, Some(list)) => list.as_str().split(',').map(|x| x.trim().replace('.', "/")).collect(),
+                    _ => continue,
+                };
+                for name in mods.iter().filter(|n| !n.is_empty()) {
+                    for base in [root.to_path_buf(), root.join("src"), dir.clone()] {
+                        cands.extend([base.join(format!("{name}.py")), base.join(name).join("__init__.py")]);
+                    }
+                }
+            }
+        } else {
+            for m in js.captures_iter(&code) {
+                let p = dir.join(&m[1]);
+                cands.push(p.clone());
+                cands.extend(["js", "mjs", "cjs", "ts", "mts", "tsx"].iter().flat_map(|e| [PathBuf::from(format!("{}.{e}", p.display())), p.join(format!("index.{e}"))]));
+            }
+        }
+        for c in cands {
+            let Ok(c) = fs::canonicalize(&c) else { continue };
+            let skip = c.components().any(|x| matches!(x.as_os_str().to_str(), Some("node_modules" | ".venv" | "venv" | "site-packages" | ".redshot")));
+            if c.starts_with(root) && c.is_file() && !skip { todo.push(c) }
+        }
+    }
+    None
 }
 
 fn shown(s: &Value) -> String {
@@ -376,7 +424,7 @@ fn main() {
             if let Some(n) = &note { fs::write(c.case_dir(&id).join("report.md"), format!("# What the user said\n\n{n}\n")).unwrap(); }
             fs::write(c.case_dir(&id).join("spec.md"), format!("# {id}\n\nArtifact: {artifact}\nObserved: \"<exact text the screenshot shows>\"\nExpected: \"<exact text it should show>\"\n(Optional, one per line: Forbid: \"<code the test must not use>\", e.g. Forbid: \"mock.patch\" when the user says not to mock it)\n(If the screenshot can't show the right text, write instead: Expected: not \"<the Observed text>\")\n\nSteps:\n1. <how to reach the screen>\n")).unwrap();
             c.save(&json!({"id": id, "phase": "blind", "artifact": artifact, "created": now()}));
-            let look = if img.is_some() { format!("Look at .redshot/cases/{id}/{artifact}") } else { format!("No screenshot: see the bug yourself with `redshot observe {id} <url or page.html>`") };
+            let look = if img.is_some() { format!("Look at .redshot/cases/{id}/{artifact}") } else { format!("No screenshot: see the bug yourself with `redshot observe {id} <url or page.html>`, or for a job, playbook or script `redshot observe {id} --cmd '<how production runs it>'`") };
             println!("redshot: case {id} · blindfold on\n  1. {look}\n  2. Fill Observed/Expected/Steps in .redshot/cases/{id}/spec.md from what you saw and the user's words only\n  3. redshot freeze {id}");
         }
         "observe" => {
@@ -547,7 +595,8 @@ fn main() {
             titles.dedup();
             s["phase"] = "locked".into(); s["test"] = rel.clone().into(); s["titles"] = json!(titles);
             c.save(&s);
-            let matched = if res["symptomMatched"] == true { " · matches screenshot" } else { "" };
+            let seen = if s["artifact"].as_str().is_some_and(|a| a.starts_with("artifact.")) { "screenshot" } else { "observed bug" };
+            let matched = if res["symptomMatched"] == true { format!(" · matches {seen}") } else { String::new() };
             println!("✗ expected {}{head}: RED_VALID {n}/{n}{matched} · 🔒 locked {rel}", shown(&s), n = runs.len());
         }
         "verify" => {
@@ -669,6 +718,7 @@ mod tests {
     fn forbid_checks_test_conftest_and_project_list() {
         let root = std::env::temp_dir().join(format!("redshot-forbid-{}", std::process::id()));
         fs::create_dir_all(root.join("tests/infra")).unwrap();
+        let root = fs::canonicalize(&root).unwrap();
         fs::create_dir_all(root.join(".redshot")).unwrap();
         let t = root.join("tests/infra/test_deploy.py");
         fs::write(&t, "import subprocess\ndef test_x(): assert run() == 0\n").unwrap();
@@ -677,6 +727,19 @@ mod tests {
         fs::write(root.join("tests/conftest.py"), "from unittest import mock\n@pytest.fixture(autouse=True)\ndef f():\n  with mock.patch('subprocess.run'): yield\n").unwrap();
         assert_eq!(forbidden(&root, &s, &t).unwrap(), "tests/conftest.py uses `mock.patch`");
         fs::remove_file(root.join("tests/conftest.py")).unwrap();
+        fs::create_dir_all(root.join("tests/helpers")).unwrap();
+        fs::write(root.join("tests/helpers/__init__.py"), "").unwrap();
+        fs::write(root.join("tests/helpers/fakes.py"), "from unittest import mock\nrun = mock.patch('subprocess.run')\n").unwrap();
+        fs::write(&t, "from tests.helpers import fakes\ndef test_x(): assert fakes.run\n").unwrap();
+        assert_eq!(forbidden(&root, &s, &t).unwrap(), "tests/helpers/fakes.py uses `mock.patch`");
+        fs::write(&t, "from ..helpers.fakes import run\n").unwrap();
+        assert_eq!(forbidden(&root, &s, &t).unwrap(), "tests/helpers/fakes.py uses `mock.patch`");
+        fs::write(&t, "import os, tests.helpers.fakes\n").unwrap();
+        assert_eq!(forbidden(&root, &s, &t).unwrap(), "tests/helpers/fakes.py uses `mock.patch`");
+        fs::write(root.join("tests/infra/x.spec.mjs"), "import { f } from '../helpers/net';\n").unwrap();
+        fs::write(root.join("tests/helpers/net.mjs"), "export const f = p => p.route('**', r => r.fulfill({}));\n").unwrap();
+        assert_eq!(forbidden(&root, &json!({"forbid": ["fulfill("]}), &root.join("tests/infra/x.spec.mjs")).unwrap(), "tests/helpers/net.mjs uses `fulfill(`");
+        fs::write(&t, "import subprocess\ndef test_x(): assert run() == 0\n").unwrap();
         fs::write(root.join(".redshot/forbid.txt"), "# never fake the playbook\n\nsubprocess\n").unwrap();
         assert_eq!(forbidden(&root, &json!({}), &t).unwrap(), "tests/infra/test_deploy.py uses `subprocess`");
         fs::remove_dir_all(&root).ok();

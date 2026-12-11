@@ -5,7 +5,7 @@ use regex::Regex;
 use std::fs;
 use std::path::Path;
 
-const FORMS: &str = "redshot: --cmd/--setup take one of the project's own entry points:\n  npm|pnpm|yarn|bun run <script in package.json> · make <target in the Makefile>\n  node|python3|ruby|php|bash|sh|bun|tsx <file in the project> · python3 -m <module in the project> · deno run [--allow-…] <file>\n  ./path/to/executable · cargo run [--release] [--bin name] · go run <package in the project>";
+const FORMS: &str = "redshot: --cmd/--setup take one of the project's own entry points:\n  npm|pnpm|yarn|bun run <script in package.json> · make <target in the Makefile>\n  node|python3|ruby|php|bash|sh|bun|tsx <file in the project> · python3 -m <module in the project> · deno run [--allow-…] <file>\n  ./path/to/executable · cargo run [--release] [--bin name] · go run <package in the project>\n  ansible-playbook <playbook.yml in the project> [-i inventory] [--limit …] [-e …]";
 // shortcut: extension list, not content sniffing; add one here when a language is missing.
 const CODE: &[&str] = &["js", "mjs", "cjs", "ts", "mts", "cts", "tsx", "jsx", "py", "rb", "go", "rs", "java", "kt", "php", "cs", "c", "cc", "cpp", "h", "hpp", "swift", "scala", "ex", "exs", "vue", "svelte", "sql", "sh", "pl", "lua"];
 
@@ -72,6 +72,8 @@ pub fn check(argv: &[String], root: &Path) -> Result<(), String> {
             }
             i
         }
+        // infra: the playbook as production runs it; its options are checked below like any argument (no .py inventories or vault scripts)
+        "ansible-playbook" if a[1..].iter().any(|t| (t.ends_with(".yml") || t.ends_with(".yaml")) && file_in(t)) => 1,
         "go" if arg(1) == "run" && { let r = rel(root, arg(2)); !arg(2).is_empty() && !r.starts_with("../") && !in_redshot(&r) && root.join(&r).exists() } => 3,
         _ if prog.contains('/') => {
             use std::os::unix::fs::PermissionsExt;
@@ -108,21 +110,23 @@ mod tests {
     #[test]
     fn only_project_entry_points() {
         let d = std::env::temp_dir().join(format!("redshot-cmd-{}", std::process::id()));
-        let root = fs::canonicalize({ fs::create_dir_all(d.join("app/jobs")).unwrap(); fs::create_dir_all(d.join("bin")).unwrap(); fs::create_dir_all(d.join(".redshot")).unwrap(); &d }).unwrap();
+        let root = fs::canonicalize({ fs::create_dir_all(d.join("app/jobs")).unwrap(); fs::create_dir_all(d.join("bin")).unwrap(); fs::create_dir_all(d.join(".redshot")).unwrap(); fs::create_dir_all(d.join("inventory")).unwrap(); &d }).unwrap();
         fs::write(root.join("package.json"), r#"{"scripts":{"nightly":"node jobs/n.js","db:seed":"x"}}"#).unwrap();
         fs::write(root.join("Makefile"), "cleanup:\n\techo hi\n").unwrap();
-        for f in ["jobs.js", "app/jobs/cleanup.py", "app/__init__.py", ".redshot/leak.py", "src.ts", "Cargo.toml"] { fs::write(root.join(f), "").unwrap(); }
+        for f in ["jobs.js", "app/jobs/cleanup.py", "app/__init__.py", ".redshot/leak.py", "src.ts", "Cargo.toml", "site.yml", "inventory/prod.ini", ".redshot/x.yml"] { fs::write(root.join(f), "").unwrap(); }
         fs::write(root.join("bin/job"), "#!/bin/sh\n").unwrap();
         use std::os::unix::fs::PermissionsExt;
         fs::set_permissions(root.join("bin/job"), fs::Permissions::from_mode(0o755)).unwrap();
         let ok = |c: &str| check(&split(c).unwrap(), &root);
         for c in ["npm run nightly", "pnpm run db:seed", "yarn nightly", "make cleanup", "python3 -m app.jobs.cleanup --dry-run", "node jobs.js --date 2026-01-01",
-                  "./bin/job", "bin/job --user env:USER", "cargo run --release --bin nightly -- --once", "node jobs.js --out=out/report.json"] {
+                  "./bin/job", "bin/job --user env:USER", "cargo run --release --bin nightly -- --once", "node jobs.js --out=out/report.json",
+                  "ansible-playbook site.yml", "ansible-playbook -i inventory/prod.ini site.yml --limit web1 -e env=staging --check --diff"] {
             assert_eq!(ok(c), Ok(()), "{c}");
         }
         for c in ["cat src.ts", "node -e 1", "node -p 1", "python3 -c 1", "python3 -m tokenize src.ts", "python3 -m json.tool", "npm run lint", "npm exec cat",
                   "make", "make -f x", "bash -c ls", "node .redshot/leak.py", "python3 .redshot/leak.py", "node jobs.js src.ts", "node jobs.js --config=src.ts",
-                  "node jobs.js ../x", "./jobs.js", "/bin/cat src.ts", "env cat src.ts", "npx cat src.ts", "node env:X", "cargo run --manifest-path x", "go run /tmp/x", "less src.ts"] {
+                  "node jobs.js ../x", "./jobs.js", "/bin/cat src.ts", "env cat src.ts", "npx cat src.ts", "node env:X", "cargo run --manifest-path x", "go run /tmp/x", "less src.ts",
+                  "ansible-playbook", "ansible-playbook /tmp/x.yml", "ansible-playbook .redshot/x.yml", "ansible-playbook site.yml -i inv.py", "ansible-playbook site.yml --vault-password-file=app/jobs/cleanup.py"] {
             assert!(ok(c).is_err(), "{c}");
         }
         fs::remove_dir_all(&root).ok();

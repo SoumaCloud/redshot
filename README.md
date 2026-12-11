@@ -105,7 +105,8 @@ redshot observe <case> --cmd 'npm run nightly' [--timeout 120]   # a cron job or
 redshot login '<sign-in url>'          # you sign in once in a real browser (CAPTCHA, SSO, 2FA); saved to .redshot/auth.json, git-ignored
 redshot login '<sign-in url>' --steps .redshot/login.txt   # CI: sign in without a window, secrets from env:NAME
 # no mocking the bug away: in spec.md add  Forbid: "mock.patch"  (one per line), or list bans for every case in
-# .redshot/forbid.txt (you edit it; Claude can't). run and unlock refuse a test, or a conftest.py above it, that contains one.
+# .redshot/forbid.txt (you edit it; Claude can't). run and unlock refuse a test that contains one, checking the test,
+# every conftest.py above it and the project files they import.
 redshot freeze <case>                  # lock spec.md, blindfold off
 redshot run <case> <test-file>         # 3× run, classify, lock if RED_VALID
 redshot unlock <case> --fixed          # only if the test now passes 3/3
@@ -224,6 +225,17 @@ The demo cart shows `Total: $NaN` because prices are strings like `"$12.00"`.
 - GitHub issue URL input
 - Cypress
 - Codex adapter
+
+**Infra bugs (Ansible + Python), against the real playbook:**
+
+```bash
+redshot new --note "staging app connects to localhost, not the staging DB. Don't mock ansible." --id staging-db
+redshot observe staging-db --cmd 'ansible-playbook -i inventory/staging.ini site.yml'   # real run, Claude still blindfolded
+# spec.md: Observed "db_host=localhost" · Expected "db_host=db.staging.internal" · Forbid: "mock.patch" · Forbid: "monkeypatch"
+redshot run staging-db tests/test_staging_db.py   # pytest test that runs the playbook; a mock, even in a helper, is refused
+```
+
+Checked on ansible-core 2.22 + pytest: a test hiding `mock.patch` in `tests/helpers/` was refused, the real test locked RED_VALID 3/3, and after the inventory fix `unlock --fixed` passed 3/3.
 
 **Known limits:**
 - Playwright and pytest. Web apps, HTTP APIs and jobs.

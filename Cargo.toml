@@ -1,6 +1,6 @@
 [package]
 name = "redshot"
-version = "0.3.1"
+version = "0.3.2"
 edition = "2021"
 description = "Turn a bug report into a red regression test your coding agent can't fake."
 license = "MIT"
