@@ -300,3 +300,23 @@ fn python_job_with_pytest() {
     assert!(d.out(&["unlock", "report", "--fixed"]).contains("fixed: 3/3 green"));
     assert!(!fs::read_to_string(d.p(t)).unwrap().contains("xfail"), "marker removed");
 }
+
+#[test]
+fn forbid_flow() {
+    // "don't mock the network": a test that fakes the response with page.route is refused, the real one locks
+    let Some(d) = demo("forbid") else { return };
+    d.rs(&["new", "cart-nan.png"]);
+    set_spec(&d, "\"$42.00\"");
+    let spec = d.p(".redshot/cases/cart-nan/spec.md");
+    fs::write(&spec, format!("{}\nForbid: \"page.route(\"\n", fs::read_to_string(&spec).unwrap())).unwrap();
+    assert!(d.rs(&["freeze", "cart-nan"]).status.success());
+    fs::write(d.p(T), TEST.replace("  await page.goto(url);\n  await expect(page.locator('#total'))", "  await page.route('**/*', r => r.continue());\n  await page.goto(url);\n  await expect(page.locator('#total'))")).unwrap();
+    let e = d.err(&["run", "cart-nan", T]);
+    assert!(e.contains("uses `page.route(`") && e.contains("Not locked"), "{e}");
+    fs::write(d.p(".redshot/forbid.txt"), "addInitScript\n").unwrap();
+    assert_eq!(d.hook("Write", &d.p(".redshot/forbid.txt")), 2, "agent can't edit the project list");
+    fs::write(d.p(T), TEST.replace("  await page.goto(url);", "  await page.addInitScript(() => {});\n  await page.goto(url);")).unwrap();
+    assert!(d.err(&["run", "cart-nan", T]).contains("uses `addInitScript`"));
+    fs::write(d.p(T), TEST).unwrap();
+    assert!(d.out(&["run", "cart-nan", T]).contains("🔒 locked"));
+}

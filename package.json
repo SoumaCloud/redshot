@@ -1,6 +1,6 @@
 {
   "name": "redshot",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Turn a bug report into a red regression test your coding agent can't fake. Claude Code plugin: blindfold, right-reason check, test lock, CI verify.",
   "private": true,
   "scripts": {

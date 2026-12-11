@@ -22,6 +22,24 @@ fn expand(v: &str) -> String {
     }).into_owned()
 }
 /// The frozen expectation as shown to the user: "$42.00", or not "$NaN" for a symptom-only spec.
+/// Code the test may not contain: the case's frozen `Forbid:` lines plus the project's .redshot/forbid.txt
+/// (which the agent can't edit). Checked in the test file and every conftest.py above it, so a fixture
+/// can't smuggle the mock in. Returns the first hit as "<file> uses `<text>`".
+// shortcut: literal substrings in the test and conftest.py only; follow imported helpers if someone hides a mock there.
+fn forbidden(root: &Path, s: &Value, test: &Path) -> Option<String> {
+    let mut rules: Vec<String> = s["forbid"].as_array().map(|a| a.iter().filter_map(|f| f.as_str().map(String::from)).collect()).unwrap_or_default();
+    rules.extend(fs::read_to_string(root.join(".redshot/forbid.txt")).unwrap_or_default().lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')).map(String::from));
+    if rules.is_empty() { return None }
+    let test = if test.is_absolute() { test.to_path_buf() } else { root.join(test) };
+    let mut files = vec![test.clone()];
+    let mut d = test.parent();
+    while let Some(dir) = d.filter(|d| d.starts_with(root)) { files.push(dir.join("conftest.py")); d = dir.parent(); }
+    files.iter().find_map(|f| {
+        let code = fs::read_to_string(f).ok()?;
+        rules.iter().find(|r| code.contains(r.as_str())).map(|r| format!("{} uses `{r}`", f.strip_prefix(root).unwrap_or(f).display()))
+    })
+}
+
 fn shown(s: &Value) -> String {
     match s["expected"].as_str() { Some(e) => format!("\"{e}\""), None => format!("not \"{}\"", s["observed"].as_str().unwrap_or("")) }
 }
@@ -356,7 +374,7 @@ fn main() {
                 None => "report.md".to_string(),
             };
             if let Some(n) = &note { fs::write(c.case_dir(&id).join("report.md"), format!("# What the user said\n\n{n}\n")).unwrap(); }
-            fs::write(c.case_dir(&id).join("spec.md"), format!("# {id}\n\nArtifact: {artifact}\nObserved: \"<exact text the screenshot shows>\"\nExpected: \"<exact text it should show>\"\n(If the screenshot can't show the right text, write instead: Expected: not \"<the Observed text>\")\n\nSteps:\n1. <how to reach the screen>\n")).unwrap();
+            fs::write(c.case_dir(&id).join("spec.md"), format!("# {id}\n\nArtifact: {artifact}\nObserved: \"<exact text the screenshot shows>\"\nExpected: \"<exact text it should show>\"\n(Optional, one per line: Forbid: \"<code the test must not use>\", e.g. Forbid: \"mock.patch\" when the user says not to mock it)\n(If the screenshot can't show the right text, write instead: Expected: not \"<the Observed text>\")\n\nSteps:\n1. <how to reach the screen>\n")).unwrap();
             c.save(&json!({"id": id, "phase": "blind", "artifact": artifact, "created": now()}));
             let look = if img.is_some() { format!("Look at .redshot/cases/{id}/{artifact}") } else { format!("No screenshot: see the bug yourself with `redshot observe {id} <url or page.html>`") };
             println!("redshot: case {id} · blindfold on\n  1. {look}\n  2. Fill Observed/Expected/Steps in .redshot/cases/{id}/spec.md from what you saw and the user's words only\n  3. redshot freeze {id}");
@@ -496,7 +514,9 @@ fn main() {
             let mut locks = c.locks_or_die();
             locks.insert(c.rel(&spec_file), json!({"case": id, "hash": sha(&spec_file)}));
             c.save_locks(&locks);
+            let forbid: Vec<String> = Regex::new(r#"(?m)^Forbid:\s*"(.*)"\s*$"#).unwrap().captures_iter(&spec).map(|m| m[1].to_string()).filter(|f| !f.is_empty() && !f.starts_with('<')).collect();
             s["phase"] = "repro".into(); s["observed"] = observed.clone().into(); s["expected"] = expected.clone().into();
+            if !forbid.is_empty() { s["forbid"] = json!(forbid); }
             c.save(&s);
             let assert = match &expected { Some(e) => format!("asserting \"{e}\""), None => format!("asserting the symptom is gone, e.g. `expect(locator).not.toHaveText(\"{observed}\")`,") };
             println!("redshot: spec frozen · expected {} · blindfold off\n  Write a Playwright test {assert} with `test.fail(); // redshot: known bug` as the first line of the test body, then:\n  redshot run {id} <test-file>", shown(&s));
@@ -508,6 +528,7 @@ fn main() {
             let id = s["id"].as_str().unwrap().to_string();
             if !matches!(s["phase"].as_str(), Some("repro" | "red")) { die(format!("redshot: {id} is {}; run needs a frozen spec.", s["phase"].as_str().unwrap_or("?")), 1) }
             if !MARKER.is_match(&fs::read_to_string(&file).unwrap_or_default()) { die("redshot: mark the test as a known bug so the suite stays green until the fix: `test.fail(); // redshot: known bug` as the first line of a Playwright test, or `@pytest.mark.xfail(strict=True)  # redshot: known bug` above a pytest test.", 1) }
+            if let Some(hit) = forbidden(&c.root, &s, Path::new(&file)) { die(format!("redshot: {hit}, which this case forbids. Reproduce the bug against the real thing, without it. Not locked."), 1) }
             let (expected, observed) = (s["expected"].as_str().map(String::from), s["observed"].as_str().map(String::from));
             let res = classify(&runner(&file, true).unwrap_or_else(|e| die(e, 1)), expected.as_deref(), observed.as_deref(), |r| r.expected_status == "failed");
             let runs = res["runs"].as_array().unwrap();
@@ -571,6 +592,7 @@ fn main() {
             let before = fs::read_to_string(&abs).unwrap_or_else(|e| die(format!("redshot: can't read {test}: {e}"), 1));
             let mut locks = c.locks_or_die();
             if locks.get(&test).and_then(|l| l["hash"].as_str()) != Some(&sha(&abs)) { die(format!("redshot: {test} changed while locked. Restore it (git checkout) before unlocking."), 1) }
+            if let Some(hit) = forbidden(&c.root, &s, &abs) { die(format!("redshot: {hit}, which this case forbids. Fix the code, not the test setup. Still locked."), 1) }
             fs::write(&abs, MARKER.replace(&before, "").as_ref()).unwrap();
             let titles: Vec<String> = s["titles"].as_array().map(|a| a.iter().filter_map(|t| t.as_str().map(String::from)).collect()).unwrap_or_default();
             let report = runner(abs.to_str().unwrap(), false).unwrap_or_else(|e| { fs::write(&abs, &before).ok(); die(format!("{e}\nTest restored and still locked."), 1) });
@@ -637,5 +659,26 @@ fn main() {
             println!("redshot new <screenshot> | new --note \"...\" | observe <case> <url> | observe <case> --cmd '<job>' | login <url> | freeze <case> | run <case> <test> | verify [--base ref] | unlock <case> --fixed | status | classify <report> --expected X");
             if !matches!(cmd, "" | "help" | "--help") { exit(1) }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn forbid_checks_test_conftest_and_project_list() {
+        let root = std::env::temp_dir().join(format!("redshot-forbid-{}", std::process::id()));
+        fs::create_dir_all(root.join("tests/infra")).unwrap();
+        fs::create_dir_all(root.join(".redshot")).unwrap();
+        let t = root.join("tests/infra/test_deploy.py");
+        fs::write(&t, "import subprocess\ndef test_x(): assert run() == 0\n").unwrap();
+        let s = json!({"forbid": ["mock.patch"]});
+        assert_eq!(forbidden(&root, &s, &t), None);
+        fs::write(root.join("tests/conftest.py"), "from unittest import mock\n@pytest.fixture(autouse=True)\ndef f():\n  with mock.patch('subprocess.run'): yield\n").unwrap();
+        assert_eq!(forbidden(&root, &s, &t).unwrap(), "tests/conftest.py uses `mock.patch`");
+        fs::remove_file(root.join("tests/conftest.py")).unwrap();
+        fs::write(root.join(".redshot/forbid.txt"), "# never fake the playbook\n\nsubprocess\n").unwrap();
+        assert_eq!(forbidden(&root, &json!({}), &t).unwrap(), "tests/infra/test_deploy.py uses `subprocess`");
+        fs::remove_dir_all(&root).ok();
     }
 }

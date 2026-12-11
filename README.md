@@ -104,6 +104,8 @@ redshot observe <case> --cmd 'npm run nightly' [--timeout 120]   # a cron job or
                                        # any observe: --setup 'npm run db:seed' runs first (seed data)
 redshot login '<sign-in url>'          # you sign in once in a real browser (CAPTCHA, SSO, 2FA); saved to .redshot/auth.json, git-ignored
 redshot login '<sign-in url>' --steps .redshot/login.txt   # CI: sign in without a window, secrets from env:NAME
+# no mocking the bug away: in spec.md add  Forbid: "mock.patch"  (one per line), or list bans for every case in
+# .redshot/forbid.txt (you edit it; Claude can't). run and unlock refuse a test, or a conftest.py above it, that contains one.
 redshot freeze <case>                  # lock spec.md, blindfold off
 redshot run <case> <test-file>         # 3× run, classify, lock if RED_VALID
 redshot unlock <case> --fixed          # only if the test now passes 3/3

@@ -74,6 +74,7 @@ fn trusted_call(cmd: &str, ctx: &Ctx) -> bool {
 pub fn decide(tool: &str, input: &Value, ctx: &Ctx) -> Option<String> {
     let mut locks: BTreeMap<String, String> = ctx.locks.clone();
     locks.insert(".redshot/locks.json".into(), STATE.into()); // redshot's own state is only written by the CLI
+    locks.insert(".redshot/forbid.txt".into(), STATE.into()); // the human's mock ban: the agent can't loosen it
     let root = ctx.root;
 
     if FILE_TOOLS.contains(&tool) {
@@ -155,6 +156,8 @@ mod tests {
             assert!(run(blind, &[], "Edit", json!({"file_path": "/repo/.redshot/locks.json"})).unwrap().contains("redshot state"));
             assert!(run(blind, &[], "Write", json!({"file_path": ".redshot/cases/cart/state.json"})).unwrap().contains("redshot state"));
             assert!(run(blind, &[], "Bash", json!({"command": "echo {} > .redshot/locks.json"})).unwrap().contains("redshot state"));
+            assert!(run(blind, &[], "Write", json!({"file_path": "/repo/.redshot/forbid.txt"})).unwrap().contains("redshot state"));
+            assert!(run(blind, &[], "Bash", json!({"command": "echo > .redshot/forbid.txt"})).unwrap().contains("redshot state"));
         }
     }
 

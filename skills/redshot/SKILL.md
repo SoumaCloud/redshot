@@ -27,6 +27,7 @@ Look at `.redshot/cases/<id>/artifact.*` or `observed.png` and `observed.txt`, t
 - `Observed: "<exact text visible on the page>"`, e.g. `"$NaN"`
 - `Expected: "<exact text it should show>"`. Derive it from the screenshot (e.g. sum the visible prices) or from the user's words.
 - If the screenshot can't show the right text (a $50 order is charged, but would the fixed page say "Free" or "$0.00"?), **don't guess** and don't stop. Write `Expected: not "<the Observed text>"`. The test will assert that the symptom is gone. Ask the user only if they are around and the exact text matters.
+- If the user says not to mock or fake something ("don't mock subprocess", "run it against the real DB"), add one line per thing: `Forbid: "<code the test must not contain>"`, e.g. `Forbid: "mock.patch"`, `Forbid: "monkeypatch"`, `Forbid: "page.route("`. `redshot run` refuses to lock a test, or a conftest.py above it, that contains one. The project may also list bans in `.redshot/forbid.txt`; only humans edit that file. If a ban makes the bug impossible to reproduce, stop and say so; never work around it.
 - `Steps:` how to reach that screen (or "see steps.txt").
 - For an API: `Observed: "500"` / `Expected: "200"`, or a body field such as `Observed: "null"` / `Expected: "42"`.
 - For a job: the exit code (`Observed: "1"` / `Expected: "0"`) or a line of its output.
